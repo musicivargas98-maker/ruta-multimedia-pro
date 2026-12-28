@@ -5,3 +5,6 @@ dist
 *.local
 *.pdf
 plan-de-estudios-ingenieria-multimedia-2025-2 Copy.pdf
+
+.vercel
+.env*
