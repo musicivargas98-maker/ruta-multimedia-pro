@@ -1,0 +1,7 @@
+node_modules
+dist
+.vercel
+.DS_Store
+*.local
+*.pdf
+plan-de-estudios-ingenieria-multimedia-2025-2 Copy.pdf

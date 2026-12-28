@@ -1,0 +1,232 @@
+{
+  "metadata": {
+    "universidad": "UNAD",
+    "programa": "Ingeniería Multimedia",
+    "snies": "107601",
+    "resolucion": "Resolución No. 023428 - 28 de noviembre de 2025",
+    "total_creditos": 149,
+    "creditos_por_periodo": {
+      "1": 17,
+      "2": 18,
+      "3": 18,
+      "4": 18,
+      "5": 18,
+      "6": 18,
+      "7": 18,
+      "8": 13,
+      "9": 11
+    }
+  },
+  "niveles": [
+    {
+      "id": 0,
+      "nombre": "Nivel 0: Cimientos",
+      "objetivo": "Consolidar bases lógicas, matemáticas, de programación, diseño visual y flujo digital antes de escalar.",
+      "entregable_portafolio": {
+        "titulo": "Kit de Fundamentos + Repositorio Base",
+        "descripcion": "2–3 piezas gráficas limpias (jerarquía, tipografía y color comercial) + repositorio en GitHub con ejercicios de lógica y programación.",
+        "url": ""
+      },
+      "roles_desbloqueados": [
+        "Soporte gráfico y adaptación de piezas para redes",
+        "Micro-encargos digitales locales"
+      ],
+      "modulos": [
+        { "id": "UNAD-202456784", "origen": "UNAD", "codigo": "202456784", "nombre": "Introducción a la Ingeniería (Multimedia)", "periodo": 1, "estado": "pendiente", "sena_refs": ["SENA-C01"], "nota_feynman": "", "subtemas": ["Rol del ingeniero multimedia", "Tipologías de proyectos digitales", "Ciclo de vida de una solución interactiva"] },
+        { "id": "UNAD-200611", "origen": "UNAD", "codigo": "200611", "nombre": "Pensamiento Lógico Matemático", "periodo": 1, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Tablas de verdad y proposiciones", "Teoría de conjuntos", "Razonamiento deductivo aplicado a código"] },
+        { "id": "UNAD-200610", "origen": "UNAD", "codigo": "200610", "nombre": "Herramientas Digitales para la Gestión del Conocimiento", "periodo": 1, "estado": "pendiente", "sena_refs": ["SENA-C07"], "nota_feynman": "", "subtemas": ["Entornos en la nube y colaboración", "Búsqueda y curación técnica", "Seguridad básica de archivos"] },
+        { "id": "UNAD-80017", "origen": "UNAD", "codigo": "80017", "nombre": "Cátedra Unadista", "periodo": 1, "estado": "pendiente", "sena_refs": ["SENA-C07"], "nota_feynman": "", "subtemas": ["Aprendizaje autónomo", "Planificación de estudio semanal", "Proyecto de vida profesional"] },
+        { "id": "UNAD-40003", "origen": "UNAD", "codigo": "40003", "nombre": "Competencias Comunicativas", "periodo": 1, "estado": "pendiente", "sena_refs": ["SENA-C07"], "nota_feynman": "", "subtemas": ["Redacción clara para clientes y reportes", "Argumentación", "Comunicación asertiva en remoto"] },
+        { "id": "UNAD-208046", "origen": "UNAD", "codigo": "208046", "nombre": "Álgebra Lineal", "periodo": 2, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Vectores y matrices", "Transformaciones lineales (base de 2D/3D)", "Sistemas de ecuaciones"] },
+        { "id": "UNAD-204041", "origen": "UNAD", "codigo": "204041", "nombre": "Matemáticas Discretas", "periodo": 2, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Combinatoria y relaciones", "Grafos y árboles (base de UI, rutas y videojuegos)", "Lógica booleana"] },
+        { "id": "UNAD-150001", "origen": "UNAD", "codigo": "150001", "nombre": "Fundamentos y Generalidades de Investigación", "periodo": 2, "estado": "pendiente", "sena_refs": ["SENA-C01"], "nota_feynman": "", "subtemas": ["Formulación de problemas", "Recolección de datos de usuario", "Lectura crítica de fuentes"] },
+        { "id": "UNAD-213022", "origen": "UNAD", "codigo": "213022", "nombre": "Fundamentos de Programación", "periodo": 2, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Variables, condicionales y bucles", "Funciones y modularidad", "Depuración básica y lógica algorítmica"] },
+        { "id": "UNAD-213017", "origen": "UNAD", "codigo": "213017", "nombre": "Diseño Gráfico Digital", "periodo": 2, "estado": "pendiente", "sena_refs": ["SENA-C03"], "nota_feynman": "", "subtemas": ["Teoría del color y contraste", "Tipografía y retículas", "Identidad visual y piezas vectoriales/bitmap"] },
+        { "id": "UNAD-40002", "origen": "UNAD", "codigo": "40002", "nombre": "Ética y Ciudadanía", "periodo": 2, "estado": "pendiente", "sena_refs": ["SENA-C07"], "nota_feynman": "", "subtemas": ["Ética profesional digital", "Derechos de autor y licencias", "Ciudadanía responsable"] },
+        { "id": "EXTRA-01", "origen": "EXTRA", "codigo": "EXT-GIT", "nombre": "Git y GitHub desde cero", "periodo": null, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Repositorios, commits y ramas", "README profesional para portafolio", "Pull requests y flujo básico"] },
+        { "id": "EXTRA-02", "origen": "EXTRA", "codigo": "EXT-IA0", "nombre": "Flujos de IA Generativa aplicados a multimedia", "periodo": null, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Prompting visual y guiones con precisión", "Consistencia de estilo e iluminación", "Integración con edición manual para conservar toque humano"] }
+      ]
+    },
+    {
+      "id": 1,
+      "nombre": "Nivel 1: Producción Multimedia Comercial",
+      "objetivo": "Convertir tu base SENA en servicios rápidos de monetizar: video de retención, motion graphics, recursos e-learning y cotización profesional.",
+      "entregable_portafolio": {
+        "titulo": "Showreel Comercial (45–60 s) + 2 Casos de Estudio",
+        "descripcion": "Video corto mostrando tus mejores cortes, color, subtítulos dinámicos y animación 2D/3D (puedes reciclar tus entregas terminadas como la Hemeroteca Multimedia y piezas para La Victoria Perfumería).",
+        "url": ""
+      },
+      "roles_desbloqueados": [
+        "Editor de video remoto (Reels / TikTok / YouTube)",
+        "Diseñador multimedia e-learning / OVA",
+        "Asistente creativo y motion graphics junior"
+      ],
+      "modulos": [
+        { "id": "UNAD-202446763", "origen": "UNAD", "codigo": "202446763", "nombre": "Cálculo Univariado", "periodo": 3, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Límites y continuidad", "Derivadas (razón de cambio y curvas de animación)", "Integrales básicas"] },
+        { "id": "UNAD-100413", "origen": "UNAD", "codigo": "100413", "nombre": "Física General", "periodo": 3, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Cinemática y dinámica (movimiento realista)", "Energía e impulsos", "Ondas y acústica básica"] },
+        { "id": "UNAD-213018", "origen": "UNAD", "codigo": "213018", "nombre": "Guion y Diseño Multimedia", "periodo": 3, "estado": "pendiente", "sena_refs": ["SENA-C01", "SENA-C03"], "nota_feynman": "", "subtemas": ["Guión literario y técnico", "Storyboard y arquitectura narrativa", "Hooks visuales y ritmo"] },
+        { "id": "UNAD-213023", "origen": "UNAD", "codigo": "213023", "nombre": "Programación", "periodo": 3, "estado": "pendiente", "sena_refs": ["SENA-C05"], "nota_feynman": "", "subtemas": ["Programación orientada a objetos (POO)", "Estructuras de datos básicas", "Manejo de archivos y errores"] },
+        { "id": "UNAD-213020", "origen": "UNAD", "codigo": "213020", "nombre": "Diseño y Animación 2D", "periodo": 3, "estado": "pendiente", "sena_refs": ["SENA-C03"], "nota_feynman": "", "subtemas": ["12 principios de animación", "Keyframes y curvas de aceleración", "Motion graphics y assets vectoriales"] },
+        { "id": "UNAD-900001", "origen": "UNAD", "codigo": "900001", "nombre": "Inglés A1", "periodo": 3, "estado": "pendiente", "sena_refs": ["SENA-C02"], "nota_feynman": "", "subtemas": ["Presentación profesional básica", "Vocabulario de software y diseño", "Comprensión de instrucciones simples"] },
+        { "id": "UNAD-213019", "origen": "UNAD", "codigo": "213019", "nombre": "Producción Audiovisual", "periodo": 4, "estado": "pendiente", "sena_refs": ["SENA-C08"], "nota_feynman": "", "subtemas": ["Composición, planos e iluminación", "Captura de audio limpio", "Edición, color y exportación por plataforma"] },
+        { "id": "UNAD-900002", "origen": "UNAD", "codigo": "900002", "nombre": "Inglés A2", "periodo": 4, "estado": "pendiente", "sena_refs": ["SENA-C02"], "nota_feynman": "", "subtemas": ["Descripción de procesos de trabajo", "Mensajes y correos breves a clientes", "Lectura de documentación básica"] },
+        { "id": "EXTRA-03", "origen": "EXTRA", "codigo": "EXT-DVR", "nombre": "Edición para retención y Motion Graphics (DaVinci Resolve)", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C08"], "nota_feynman": "", "subtemas": ["Hooks de los primeros 3 segundos", "Subtítulos dinámicos y ritmo de cortes", "Fusion básico, keyframes y corrección de color"] },
+        { "id": "EXTRA-04", "origen": "EXTRA", "codigo": "EXT-OVA", "nombre": "Maquetación E-learning y Recursos Interactivos (OVA)", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C03", "SENA-C04"], "nota_feynman": "", "subtemas": ["Estructuración didáctica digital", "Genially / Canva / Moodle básico", "Empaquetado y entregables listos para LMS"] },
+        { "id": "EXTRA-05", "origen": "EXTRA", "codigo": "EXT-COT", "nombre": "Empaquetado de servicios y cotización freelance", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C09"], "nota_feynman": "", "subtemas": ["Tarifas por paquete y retainer mensual", "Cálculo de horas, costos fijos y margen", "Portafolio PDF y propuesta de una página"] }
+      ]
+    },
+    {
+      "id": 2,
+      "nombre": "Nivel 2: Web Interactiva y UI/UX (Adelantado para empleo remoto)",
+      "objetivo": "Cruzar tu ojo visual con código web moderno; es el primer salto salarial grande en remoto.",
+      "entregable_portafolio": {
+        "titulo": "Rediseño UX/UI en Figma + 2 Landing Pages / 1 Web App desplegada",
+        "descripcion": "Caso de estudio completo en Figma (wireframes, design system, prototipo interactivo) y su implementación funcional desplegada en Vercel.",
+        "url": ""
+      },
+      "roles_desbloqueados": [
+        "Diseñador UI/UX Junior",
+        "Maquetador Web / Frontend Junior (React + Tailwind)",
+        "Product Designer Jr. freelance"
+      ],
+      "modulos": [
+        { "id": "UNAD-203057", "origen": "UNAD", "codigo": "203057", "nombre": "Cálculo Multivariado", "periodo": 4, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Funciones de varias variables", "Gradientes y optimización", "Superficies y vectores en 3D"] },
+        { "id": "UNAD-202456921", "origen": "UNAD", "codigo": "202456921", "nombre": "Proyecto de Ingeniería I (TIC)", "periodo": 4, "estado": "pendiente", "sena_refs": ["SENA-C01"], "nota_feynman": "", "subtemas": ["Diagnóstico de problema real", "Definición de requerimientos y alcance", "Plan de prototipado TIC"] },
+        { "id": "UNAD-213031", "origen": "UNAD", "codigo": "213031", "nombre": "Diseño Sonoro Multimedia", "periodo": 5, "estado": "pendiente", "sena_refs": ["SENA-C08"], "nota_feynman": "", "subtemas": ["Limpieza, ecualización y mezcla", "SFX y micro-interacciones sonoras", "Normalización de audio (LUFS)"] },
+        { "id": "UNAD-900003", "origen": "UNAD", "codigo": "900003", "nombre": "Inglés B1", "periodo": 5, "estado": "pendiente", "sena_refs": ["SENA-C06"], "nota_feynman": "", "subtemas": ["Reuniones cortas de seguimiento", "Explicación de entregables y cambios", "Lectura fluida de tutoriales técnicos"] },
+        { "id": "UNAD-202456922", "origen": "UNAD", "codigo": "202456922", "nombre": "Proyecto de Ingeniería II (TIC)", "periodo": 6, "estado": "pendiente", "sena_refs": ["SENA-C04"], "nota_feynman": "", "subtemas": ["Implementación y pruebas funcionales", "Documentación técnica", "Validación con usuarios"] },
+        { "id": "UNAD-203919636", "origen": "UNAD", "codigo": "203919636", "nombre": "Arquitectura Multimedia", "periodo": 6, "estado": "pendiente", "sena_refs": ["SENA-C05"], "nota_feynman": "", "subtemas": ["Estructuración modular de sistemas multimedia", "Rendimiento de assets y formatos", "Integración front/back/medios"] },
+        { "id": "UNAD-203919637", "origen": "UNAD", "codigo": "203919637", "nombre": "Diseño UI/UX", "periodo": 6, "estado": "pendiente", "sena_refs": ["SENA-C03", "SENA-C04"], "nota_feynman": "", "subtemas": ["UX Research y arquitectura de información", "Wireframes, prototipos y heurísticas", "Pruebas de usabilidad y accesibilidad"] },
+        { "id": "UNAD-900004", "origen": "UNAD", "codigo": "900004", "nombre": "Inglés B1+", "periodo": 6, "estado": "pendiente", "sena_refs": ["SENA-C06"], "nota_feynman": "", "subtemas": ["Sustentación técnica de decisiones de diseño", "Negociación escrita básica con clientes", "Listening técnico a velocidad normal"] },
+        { "id": "UNAD-213025", "origen": "UNAD", "codigo": "213025", "nombre": "Programación Web", "periodo": 7, "estado": "pendiente", "sena_refs": ["SENA-C05"], "nota_feynman": "", "subtemas": ["HTML5 semántico y CSS responsive", "JavaScript del lado cliente y DOM", "Consumo de APIs REST y despliegue"] },
+        { "id": "EXTRA-06", "origen": "EXTRA", "codigo": "EXT-FIG", "nombre": "Figma Avanzado y Design Systems", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C03"], "nota_feynman": "", "subtemas": ["Auto Layout y responsive constraints", "Variables, tokens y componentes con variantes", "Handoff técnico para desarrolladores"] },
+        { "id": "EXTRA-07", "origen": "EXTRA", "codigo": "EXT-FE", "nombre": "Frontend Moderno (React/Next.js, Tailwind, Supabase y Vercel)", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C05"], "nota_feynman": "", "subtemas": ["Componentes, estado y rutas en React/Next.js", "Maquetación rápida con Tailwind CSS", "Autenticación/BD en Supabase y deploy en Vercel"] }
+      ]
+    },
+    {
+      "id": 3,
+      "nombre": "Nivel 3: 3D, Videojuegos e Inmersión",
+      "objetivo": "Construir diferenciación de alto valor en visualización 3D, experiencias interactivas en navegador y XR.",
+      "entregable_portafolio": {
+        "titulo": "Reel 3D Optimizado + Demo Interactiva Web 3D o XR",
+        "descripcion": "Escena o producto 3D optimizado en tiempo real (Three.js/WebGL o motor Unity/Unreal) con iluminación y audio espacial.",
+        "url": ""
+      },
+      "roles_desbloqueados": [
+        "Generalista 3D / Visualización de producto",
+        "Technical Artist Junior / Developer Web 3D",
+        "Desarrollador Junior de videojuegos o XR"
+      ],
+      "modulos": [
+        { "id": "UNAD-213027", "origen": "UNAD", "codigo": "213027", "nombre": "Programación para Videojuegos", "periodo": 4, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Game loop y escenas", "Física básica y colisiones", "Inputs y UI de juego"] },
+        { "id": "UNAD-213028", "origen": "UNAD", "codigo": "213028", "nombre": "Modelado por Computadora", "periodo": 4, "estado": "pendiente", "sena_refs": ["SENA-C03"], "nota_feynman": "", "subtemas": ["Topología limpia y low/high poly", "UV mapping", "Baking y preparación para render/motor"] },
+        { "id": "UNAD-203919640", "origen": "UNAD", "codigo": "203919640", "nombre": "Programación Avanzada para Videojuegos", "periodo": 5, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Máquinas de estado y patrones de diseño", "IA básica de personajes", "Optimización de memoria y frames"] },
+        { "id": "UNAD-213029", "origen": "UNAD", "codigo": "213029", "nombre": "Diseño y Animación 3D", "periodo": 5, "estado": "pendiente", "sena_refs": ["SENA-C08"], "nota_feynman": "", "subtemas": ["Rigging y weight painting", "Animación de personajes/productos", "Iluminación, materiales PBR y render"] },
+        { "id": "UNAD-203338645", "origen": "UNAD", "codigo": "203338645", "nombre": "Audio Inmersivo", "periodo": 6, "estado": "pendiente", "sena_refs": ["SENA-C08"], "nota_feynman": "", "subtemas": ["Audio espacial 3D", "Diseño sonoro interactivo", "Integración con escenas VR/videojuegos"] },
+        { "id": "UNAD-213034", "origen": "UNAD", "codigo": "213034", "nombre": "Seguridad Informática", "periodo": 7, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Fundamentos OWASP para web apps", "Protección de datos y credenciales", "Buenas prácticas de autenticación y APIs"] },
+        { "id": "UNAD-213043", "origen": "UNAD", "codigo": "213043", "nombre": "Realidad Virtual", "periodo": 8, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Interacción y confort en VR", "Optimización de escenas inmersivas", "Prototipado en visor/simulador"] },
+        { "id": "UNAD-203919641", "origen": "UNAD", "codigo": "203919641", "nombre": "Augmented and Mixed Reality", "periodo": 9, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Tracking y anclajes AR", "Experiencias AR web/móvil", "Casos de uso en marketing e industria"] },
+        { "id": "EXTRA-08", "origen": "EXTRA", "codigo": "EXT-3DW", "nombre": "Three.js / WebGL o Motor Interactivo (Unity/Unreal)", "periodo": null, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Exportación GLTF/GLB desde Blender/Maya", "Escenas interactivas ligeras en navegador", "Shaders y optimización para web/móvil"] }
+      ]
+    },
+    {
+      "id": 4,
+      "nombre": "Nivel 4: Dirección, Gestión e Ingeniería Senior",
+      "objetivo": "Liderar productos digitales completos, facturar en USD y combinar gestión, negocio y arquitectura.",
+      "entregable_portafolio": {
+        "titulo": "Portafolio Bilingüe con Métricas + Producto Integrador Real",
+        "descripcion": "Portafolio en inglés/español orientado a resultados (retención, conversión, rendimiento o ahorro de tiempo) junto con tu proyecto de grado/producto propio.",
+        "url": ""
+      },
+      "roles_desbloqueados": [
+        "Senior Product Designer (UX/UI)",
+        "Creative Technologist / Frontend Senior",
+        "Líder de proyectos multimedia o estudio remoto propio"
+      ],
+      "modulos": [
+        { "id": "UNAD-202016906", "origen": "UNAD", "codigo": "202016906", "nombre": "Emprendimiento de Base Tecnológica", "periodo": 7, "estado": "pendiente", "sena_refs": ["SENA-C09"], "nota_feynman": "", "subtemas": ["Modelos de negocio digitales", "Validación de MVP", "Propuesta de valor y monetización"] },
+        { "id": "UNAD-213032", "origen": "UNAD", "codigo": "213032", "nombre": "Multimedia Project Management", "periodo": 7, "estado": "pendiente", "sena_refs": ["SENA-C01", "SENA-C09"], "nota_feynman": "", "subtemas": ["Metodologías ágiles (Scrum/Kanban)", "Gestión de riesgo, alcance y tiempo", "Coordinación remota de equipos creativos"] },
+        { "id": "UNAD-203418675", "origen": "UNAD", "codigo": "203418675", "nombre": "Innovation Management", "periodo": 8, "estado": "pendiente", "sena_refs": ["SENA-C09"], "nota_feynman": "", "subtemas": ["Innovación tecnológica aplicada", "Vigilancia de tendencias", "Estrategia de producto"] },
+        { "id": "UNAD-203919642", "origen": "UNAD", "codigo": "203919642", "nombre": "Práctica Profesional - IM", "periodo": 8, "estado": "pendiente", "sena_refs": ["SENA-C10"], "nota_feynman": "", "subtemas": ["Aplicación en empresa o proyecto real", "Medición de impacto", "Consolidación de experiencia certificable"] },
+        { "id": "UNAD-213035", "origen": "UNAD", "codigo": "213035", "nombre": "Trabajo de Grado", "periodo": 9, "estado": "pendiente", "sena_refs": [], "nota_feynman": "", "subtemas": ["Investigación aplicada o proyecto tecnológico", "Desarrollo y validación final", "Sustentación profesional"] },
+        { "id": "EXTRA-09", "origen": "EXTRA", "codigo": "EXT-EN2", "nombre": "Inglés B2+ conversacional y entrevistas técnicas", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C02", "SENA-C06"], "nota_feynman": "", "subtemas": ["Mock interviews para UX/Frontend/Video", "Pitch de portafolio en 2 minutos", "Negociación de tarifa y alcance en inglés"] },
+        { "id": "EXTRA-10", "origen": "EXTRA", "codigo": "EXT-USD", "nombre": "Pricing internacional, contratos y cobro en USD", "periodo": null, "estado": "pendiente", "sena_refs": ["SENA-C09"], "nota_feynman": "", "subtemas": ["Tarifa por hora vs. valor/retainer", "Contratos de alcance y derechos de uso", "Automatización y productividad con agentes de IA"] }
+      ]
+    }
+  ],
+  "espacios_electivos_pendientes": [
+    { "id": "ELEC-EIBC-1", "slot": "Electivo Interdisciplinar Básico Común I", "periodo": 1, "creditos": 3 },
+    { "id": "ELEC-EIBC-2", "slot": "Electivo Interdisciplinar Básico Común II", "periodo": 5, "creditos": 3 },
+    { "id": "ELEC-DC-1", "slot": "Electivo Disciplinar Común I", "periodo": 5, "creditos": null },
+    { "id": "ELEC-DC-2", "slot": "Electivo Disciplinar Común II", "periodo": 6, "creditos": null },
+    { "id": "ELEC-DC-3", "slot": "Electivo Disciplinar Común III", "periodo": 7, "creditos": null },
+    { "id": "ELEC-DE-1", "slot": "Electivo Disciplinar Específico I (Línea elegida)", "periodo": 7, "creditos": 3 },
+    { "id": "ELEC-DE-2", "slot": "Electivo Disciplinar Específico II (Línea elegida)", "periodo": 8, "creditos": 3 },
+    { "id": "ELEC-DE-3", "slot": "Electivo Disciplinar Específico III (Línea elegida)", "periodo": 9, "creditos": 3 },
+    { "id": "ELEC-FC-1", "slot": "Electivo de Formación Complementaria I", "periodo": 8, "creditos": null },
+    { "id": "ELEC-FC-2", "slot": "Electivo de Formación Complementaria II", "periodo": 9, "creditos": null }
+  ],
+  "lineas_profundizacion": [
+    {
+      "id": "LINEA-I",
+      "nombre": "Línea I: Marketing Multimedia",
+      "nivel_creditos": "Pregrado",
+      "cursos": [
+        { "codigo": "202016909", "nombre": "Social Media", "creditos": 3 },
+        { "codigo": "203919638", "nombre": "Contenidos Digitales para Social Media", "creditos": 3 },
+        { "codigo": "203919639", "nombre": "Realidad Aumentada para Marketing", "creditos": 3 }
+      ]
+    },
+    {
+      "id": "LINEA-II",
+      "nombre": "Línea II: Desarrollo de Videojuegos",
+      "nivel_creditos": "Pregrado",
+      "cursos": [
+        { "codigo": "213040", "nombre": "Creación de Entornos y Personajes", "creditos": 3 },
+        { "codigo": "213041", "nombre": "Videojuegos Online y Multiplayer", "creditos": 3 },
+        { "codigo": "213042", "nombre": "Videogames Optimization", "creditos": 3 }
+      ]
+    },
+    {
+      "id": "LINEA-III",
+      "nombre": "Línea III: Gestión de Proyectos",
+      "nivel_creditos": "Valor créditos Especialización",
+      "cursos": [
+        { "codigo": "102437374", "nombre": "Formulación Integral de Proyectos", "creditos": 3 },
+        { "codigo": "102437376", "nombre": "Gestión de Proyectos Sostenibles", "creditos": 3 },
+        { "codigo": "102437380", "nombre": "Análisis Económico de Proyectos", "creditos": 3 }
+      ]
+    },
+    {
+      "id": "LINEA-IV",
+      "nombre": "Línea IV: Diseño de Experiencia de Usuario (Recomendada para remoto)",
+      "nivel_creditos": "Valor créditos Maestría",
+      "cursos": [
+        { "codigo": "202046780", "nombre": "Diseño de Productos de TI Centrados en el Usuario", "creditos": 3 },
+        { "codigo": "102437376", "nombre": "Diseño de la Accesibilidad", "creditos": 3, "nota": "Validar código en registro: aparece repetido en el PDF." },
+        { "codigo": "202507595", "nombre": "Evaluación de Experiencia de Usuario", "creditos": 3 }
+      ]
+    }
+  ],
+  "catalogo_electivos": {
+    "interdisciplinar_basico_comun": [
+      { "codigo": "40004", "nombre": "Inclusión Social", "creditos": 3, "componente": "Social Solidario" },
+      { "codigo": "40005", "nombre": "Sujeto Comunidad e Interacción Social", "creditos": 3, "componente": "Social Solidario" },
+      { "codigo": "358028", "nombre": "Educación Ambiental", "creditos": 3, "componente": "Social Solidario" },
+      { "codigo": "40006", "nombre": "Sostenibilidad, desarrollo y calidad de vida", "creditos": 3, "componente": "Social Solidario" },
+      { "codigo": "120002", "nombre": "Responsabilidad social empresarial", "creditos": 3, "componente": "Económico-Administrativa" },
+      { "codigo": "105020", "nombre": "Emprendimiento solidario", "creditos": 3, "componente": "Económico-Administrativa" }
+    ],
+    "formacion_complementaria": [
+      { "codigo": "80002", "nombre": "Proyecto de Vida", "creditos": 2 },
+      { "codigo": "80011", "nombre": "Discapacidad y sexualidad", "creditos": 2 },
+      { "codigo": "80012", "nombre": "Danza", "creditos": 2 },
+      { "codigo": "152979370", "nombre": "Bienestar de nueva generación", "creditos": 2 },
+      { "codigo": "252519397", "nombre": "Derechos de la naturaleza", "creditos": 2 },
+      { "codigo": "302269308", "nombre": "Fundamentos del cuidado de mascotas: de la ética a la convivencia", "creditos": 2 },
+      { "codigo": "402539410", "nombre": "Gestión emocional y bienestar", "creditos": 1 },
+      { "codigo": "80008", "nombre": "Pedagogía para la solución de conflictos", "creditos": 1 },
+      { "codigo": "80020", "nombre": "Actividad física y para la salud", "creditos": 1 }
+    ]
+  }
+}

@@ -1,0 +1,463 @@
+{
+  "metadata": {
+    "institucion": "SENA",
+    "programa": "Tecnólogo en Producción Multimedia",
+    "total_competencias": 10,
+    "total_raps": 60,
+    "raps_aprobados": 59,
+    "raps_por_evaluar": 1,
+    "nota_autoevaluacion": "El campo 'estado_oficial' refleja el reporte de juicios evaluativos. Usa 'nivel_real' ('por_reforzar' | 'intermedio' | 'dominado') en la app para medir tu dominio práctico real."
+  },
+  "competencias": [
+    {
+      "id": "SENA-C01",
+      "competencia": "Analizar la información recolectada para definir la tipología de proyecto multimedial.",
+      "categoria": "tecnica",
+      "nivel_ruta": 0,
+      "unad_relacionados": ["202456784", "213018", "202456921", "213032"],
+      "raps": [
+        {
+          "id": "SENA-C01-R01",
+          "descripcion": "Confrontar la información recolectada con las necesidades presentadas por el público destino.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C01-R02",
+          "descripcion": "Determinar la plataforma del proyecto a partir de las necesidades del cliente aplicando las técnicas de recolección y procesamiento de la información.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C01-R03",
+          "descripcion": "Elaborar el cronograma de trabajo con base en los acuerdos de tiempo y presupuesto pactados con el cliente.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C01-R04",
+          "descripcion": "Escribir actas e informes de procesos de acuerdo con el cronograma de actividades y siguiendo las normas y protocolos establecidos.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C01-R05",
+          "descripcion": "Identificar las tipologías multimedia a realizar según el requerimiento del público destino y del medio.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C01-R06",
+          "descripcion": "Reconocer el lenguaje cinematográfico para la planeación de la multimedia.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C02",
+      "competencia": "Comprender textos en inglés en forma escrita y auditiva.",
+      "categoria": "ingles",
+      "nivel_ruta": 1,
+      "unad_relacionados": ["900001", "900002"],
+      "raps": [
+        {
+          "id": "SENA-C02-R01",
+          "descripcion": "Comprender frases y vocabulario habitual sobre temas de interés personal y temas técnicos.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C02-R02",
+          "descripcion": "Comprender la idea principal en avisos y mensajes breves, claros y sencillos en inglés técnico.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C02-R03",
+          "descripcion": "Comunicarse en tareas sencillas y habituales que requieren un intercambio simple y directo de información cotidiana y técnica.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C02-R04",
+          "descripcion": "Encontrar información específica y predecible en escritos sencillos y cotidianos.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C02-R05",
+          "descripcion": "Encontrar vocabulario y expresiones de inglés técnico en anuncios, folletos, páginas web, etc.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C02-R06",
+          "descripcion": "Leer textos muy breves y sencillos en inglés general y técnico.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C02-R07",
+          "descripcion": "Realizar intercambios sociales y prácticos muy breves, con un vocabulario suficiente para hacer una exposición o mantener una conversación sencilla sobre temas técnicos.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C03",
+      "competencia": "Diseñar la solución multimedial de acuerdo con el informe de análisis de la información recolectada.",
+      "categoria": "tecnica",
+      "nivel_ruta": 1,
+      "unad_relacionados": ["213017", "213018", "213020", "203919637", "213028"],
+      "raps": [
+        {
+          "id": "SENA-C03-R01",
+          "descripcion": "Construir el storyboard aplicando técnicas de creatividad de acuerdo con la estructura del guión técnico y el mapa de navegación.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C03-R02",
+          "descripcion": "Crear el prototipo de la multimedia siguiendo el patrón establecido en el guión, el mapa de navegación y el storyboard.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C03-R03",
+          "descripcion": "Definir la estructura del mapa de navegación según la necesidad del cliente.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C03-R04",
+          "descripcion": "Diseñar la interfaz gráfica con base en el mapa de navegación.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C03-R05",
+          "descripcion": "Elaborar el guión multimedia (literario y técnico) aplicando técnicas de composición literaria y lenguaje cinematográfico conforme a la tipología definida y al público destino.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C03-R06",
+          "descripcion": "Modelar los elementos de la imagen con base en los objetos o personajes establecidos en el guión.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C03-R07",
+          "descripcion": "Validar el storyboard con el cliente de acuerdo con las especificaciones del guión técnico para su aprobación dejando constancia en un acta.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C04",
+      "competencia": "Entregar la aplicación multimedia para evaluar la satisfacción del cliente.",
+      "categoria": "tecnica",
+      "nivel_ruta": 2,
+      "unad_relacionados": ["203919637", "202456922", "202046780", "202507595"],
+      "raps": [
+        {
+          "id": "SENA-C04-R01",
+          "descripcion": "Elaborar los manuales y ayudas análogas o digitales necesarias para facilitar la operación del proyecto multimedia.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C04-R02",
+          "descripcion": "Probar la accesibilidad, diseño, escalabilidad y usabilidad de la multimedia de acuerdo a la definición del mapa del sitio y el público objetivo.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C04-R03",
+          "descripcion": "Realizar el empaque y los elementos de merchandising con los que se distribuirá el proyecto multimedia.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C04-R04",
+          "descripcion": "Realizar las modificaciones pertinentes de acuerdo a lo evaluado en las pruebas de accesibilidad, diseño, escalabilidad y usabilidad de la multimedia.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C05",
+      "competencia": "Integrar los elementos multimediales de acuerdo con un diseño establecido.",
+      "categoria": "tecnica",
+      "nivel_ruta": 2,
+      "unad_relacionados": ["213023", "213025", "203919636"],
+      "raps": [
+        {
+          "id": "SENA-C05-R01",
+          "descripcion": "Codificar los elementos de la multimedia siguiendo las especificaciones del mapa de navegación con la plataforma seleccionada.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C05-R02",
+          "descripcion": "Estructurar los elementos de la multimedia a través de lenguajes de maquetación web.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C05-R03",
+          "descripcion": "Incorporar los elementos de la multimedia según los criterios del storyboard.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C05-R04",
+          "descripcion": "Verificar el funcionamiento de la aplicación con base en el storyboard.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C06",
+      "competencia": "Producir textos en inglés en forma escrita y oral.",
+      "categoria": "ingles",
+      "nivel_ruta": 2,
+      "unad_relacionados": ["900003", "900004"],
+      "raps": [
+        {
+          "id": "SENA-C06-R01",
+          "descripcion": "Buscar de manera sistemática información específica y detallada en escritos en inglés, más estructurados y con mayor contenido técnico.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R02",
+          "descripcion": "Comprender las ideas principales de textos complejos en inglés que tratan de temas tanto concretos como abstractos, incluso si son de carácter técnico, siempre que estén dentro de su campo de especialización.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R03",
+          "descripcion": "Comprender una amplia variedad de frases y vocabulario en inglés sobre temas de interés personal y temas técnicos.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R04",
+          "descripcion": "Encontrar y utilizar sin esfuerzo vocabulario y expresiones de inglés técnico en artículos de revistas, libros especializados, páginas web, etc.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R05",
+          "descripcion": "Identificar formas gramaticales básicas en textos y documentos elementales escritos en inglés.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R06",
+          "descripcion": "Leer textos complejos y con un vocabulario más específico, en inglés general y técnico.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R07",
+          "descripcion": "Relacionarse con hablantes nativos en un grado suficiente de fluidez y naturalidad, de modo que la comunicación se realice sin esfuerzo por parte de los interlocutores.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        },
+        {
+          "id": "SENA-C06-R08",
+          "descripcion": "Reproducir en inglés frases o enunciados simples que permitan expresar de forma lenta ideas o conceptos.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "por_reforzar"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C07",
+      "competencia": "Promover la interacción idónea consigo mismo, con los demás y con la naturaleza en los contextos laboral y social.",
+      "categoria": "transversal",
+      "nivel_ruta": 0,
+      "unad_relacionados": ["80017", "40002", "40003", "200610", "80002"],
+      "raps": [
+        {
+          "id": "SENA-C07-R01",
+          "descripcion": "Aplicar técnicas de cultura física para el mejoramiento de su expresión corporal, desempeño laboral según la naturaleza y complejidad del área ocupacional.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "dominado"
+        },
+        {
+          "id": "SENA-C07-R02",
+          "descripcion": "Asumir actitudes críticas, argumentativas y propositivas en función de la resolución de problemas de carácter productivo y social.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R03",
+          "descripcion": "Asumir los deberes y derechos con base en las leyes y la normativa institucional en el marco de su proyecto de vida.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R04",
+          "descripcion": "Asumir responsablemente los criterios de preservación y conservación del medio ambiente y de desarrollo sostenible, en el ejercicio de su desempeño laboral y social.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R05",
+          "descripcion": "Concertar alternativas y acciones de formación para el desarrollo de las competencias del programa de formación, con base en la política institucional.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R06",
+          "descripcion": "Desarrollar permanentemente las habilidades psicomotrices y de pensamiento en la ejecución de los procesos de aprendizaje.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R07",
+          "descripcion": "Desarrollar procesos comunicativos eficaces y asertivos dentro de criterios de racionalidad que posibiliten la convivencia, el establecimiento de acuerdos, la construcción colectiva del conocimiento y la resolución de problemas de carácter productivo y social.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R08",
+          "descripcion": "Generar hábitos saludables en su estilo de vida para garantizar la prevención de riesgos ocupacionales de acuerdo con el diagnóstico de su condición física individual y la naturaleza y complejidad de su desempeño laboral.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "dominado"
+        },
+        {
+          "id": "SENA-C07-R09",
+          "descripcion": "Generar procesos autónomos y de trabajo colaborativo permanentes, fortaleciendo el equilibrio de los componentes racionales y emocionales orientados hacia el desarrollo humano integral.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R10",
+          "descripcion": "Gestionar la información de acuerdo con los procedimientos establecidos y con las tecnologías de la información y la comunicación disponibles.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C07-R11",
+          "descripcion": "Identificar las oportunidades que el SENA ofrece en el marco de la formación profesional de acuerdo con el contexto nacional e internacional.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "dominado"
+        },
+        {
+          "id": "SENA-C07-R12",
+          "descripcion": "Interactuar en los contextos productivos y sociales en función de los principios y valores universales.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "dominado"
+        },
+        {
+          "id": "SENA-C07-R13",
+          "descripcion": "Reconocer el rol de los participantes en el proceso formativo, el papel de los ambientes de aprendizaje y la metodología de formación, de acuerdo con la dinámica organizacional del SENA.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "dominado"
+        },
+        {
+          "id": "SENA-C07-R14",
+          "descripcion": "Redimensionar permanentemente su proyecto de vida de acuerdo con las circunstancias del contexto y con visión prospectiva.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C08",
+      "competencia": "Realizar la post-producción para generar la animación final de acuerdo con las especificaciones del proyecto.",
+      "categoria": "tecnica",
+      "nivel_ruta": 1,
+      "unad_relacionados": ["213019", "213031", "213029", "203338645"],
+      "raps": [
+        {
+          "id": "SENA-C08-R01",
+          "descripcion": "Agregar efectos especiales: visuales y sonoros al proyecto multimedia siguiendo los lineamientos del guión técnico.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C08-R02",
+          "descripcion": "Ajustar la iluminación y el color de la escena para lograr la apariencia visual deseada.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C08-R03",
+          "descripcion": "Editar imágenes utilizando software de edición audiovisual de acuerdo con lo establecido en guión técnico.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C08-R04",
+          "descripcion": "Importar y exportar archivos según el soporte técnico final elegido para la proyección y/o distribución de la producción.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C08-R05",
+          "descripcion": "Montar secuencias de acuerdo con las especificaciones del proyecto multimedia.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C09",
+      "competencia": "Realizar negociación con los proveedores y clientes, según los objetivos y estrategias establecidas por la organización.",
+      "categoria": "negocio",
+      "nivel_ruta": 1,
+      "unad_relacionados": ["202016906", "213032", "203418675"],
+      "raps": [
+        {
+          "id": "SENA-C09-R01",
+          "descripcion": "Crear la propuesta y/o contrapropuesta que establezca detalles de rentabilidad, precios y compromisos con base en las políticas del cliente (financiación, presupuesto, objetivos e identidad corporativa).",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C09-R02",
+          "descripcion": "Definir el costo del proyecto teniendo en cuenta los gastos fijos, variables y tiempo invertido en la realización del mismo.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C09-R03",
+          "descripcion": "Identificar las tendencias del mercado y del diseño en la producción de proyectos multimedia para orientar al cliente.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        },
+        {
+          "id": "SENA-C09-R04",
+          "descripcion": "Verificar entre las partes la propuesta comercial de acuerdo con los parámetros de la negociación.",
+          "estado_oficial": "APROBADO",
+          "nivel_real": "intermedio"
+        }
+      ]
+    },
+    {
+      "id": "SENA-C10",
+      "competencia": "Resultados de aprendizaje etapa práctica.",
+      "categoria": "practica",
+      "nivel_ruta": 1,
+      "unad_relacionados": ["203919642"],
+      "raps": [
+        {
+          "id": "SENA-C10-R01",
+          "descripcion": "Aplicar en la resolución de problemas reales del sector productivo, los conocimientos, habilidades y destrezas pertinentes a las competencias del programa de formación asumiendo estrategias y metodologías de autogestión.",
+          "estado_oficial": "POR EVALUAR",
+          "nivel_real": "pendiente"
+        }
+      ]
+    }
+  ]
+}

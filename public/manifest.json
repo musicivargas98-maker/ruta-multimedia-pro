@@ -1,0 +1,20 @@
+{
+  "name": "Ruta Multimedia: De Bases a Senior",
+  "short_name": "Ruta Multimedia",
+  "description": "Mapa interactivo de estudio, portafolio y empleo para Ingeniería Multimedia (UNAD + Extras + Base SENA 60 RAPs).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#09090b",
+  "background_color": "#09090b",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
