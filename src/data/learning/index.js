@@ -1,42 +1,57 @@
 // Cargador modular de contenido de aprendizaje por nivel.
-// Une los módulos de curriculum.json con su contenido didáctico detallado (Nivel 0 y Nivel 1)
-// y ofrece un laboratorio de mini-proyecto limpio y honesto para N2–N4 aún en preparación.
+// Une los 51 mini-proyectos específicos (projectsMap.js) + 5 Proyectos Integradores Estrella
+// con las lecciones detalladas y quizzes (Nivel 0 y Nivel 1), y ofrece guía honesta para N2–N4.
 
 import { NIVEL_0_LEARNING } from './nivel0.js'
 import { NIVEL_1_CONTENT } from '../nivel1.js'
 import { NIVEL_2_CONTENT } from '../nivel2.js'
 import { NIVEL_3_CONTENT } from '../nivel3.js'
 import { NIVEL_4_CONTENT } from '../nivel4.js'
+import {
+  INTEGRATOR_PROJECTS,
+  MODULE_PROJECTS_MAP,
+  getIntegratorProject,
+  getModuleProject,
+} from './projectsMap.js'
 
-function adaptLegacyModule(raw) {
+export { INTEGRATOR_PROJECTS, MODULE_PROJECTS_MAP, getIntegratorProject, getModuleProject }
+
+function adaptAuthored(moduleId, raw) {
   if (!raw) return null
-  if (raw.miniProyecto) return { hasFullContent: true, ...raw }
-  const reto = raw.microReto || {}
+  const mappedProject = getModuleProject(moduleId)
+  const fallbackReto = raw.miniProyecto || raw.microReto || {}
+
+  const miniProyecto = mappedProject || {
+    titulo: fallbackReto.titulo || 'Mini-Proyecto práctico del módulo',
+    objetivo: fallbackReto.objetivo || '',
+    escenario: fallbackReto.escenario || fallbackReto.objetivo || '',
+    retoBase: fallbackReto.retoBase || fallbackReto.objetivo || '',
+    plusIndustria: fallbackReto.plusIndustria || 'Documenta tus decisiones técnicas y versiona tu entrega en GitHub.',
+    aporteAlPortafolio: fallbackReto.aporteAlPortafolio || 'Suma evidencia práctica directa al Proyecto Integrador de este nivel.',
+    entregable: fallbackReto.entregable || 'Enlace público, código o capturas de tu solución.',
+    tiempoEstimado: fallbackReto.tiempoEstimado || '1–2 h',
+    herramientas: fallbackReto.herramientas || ['Figma / VS Code / GitHub'],
+    pasos: fallbackReto.pasos || [],
+    rubrica: (fallbackReto.rubrica || fallbackReto.criteriosCalidad || []).slice(0, 3),
+  }
+
   return {
     hasFullContent: true,
     resumen: raw.resumen || '',
     subtemas: raw.subtemas || [],
     quiz: raw.quiz || [],
-    miniProyecto: {
-      titulo: reto.titulo || 'Mini-Proyecto práctico del módulo',
-      escenario: reto.objetivo || 'Aplica los conceptos clave de este módulo en un entregable real.',
-      entregable: reto.entregable || 'Enlace público, código o capturas de tu solución.',
-      tiempoEstimado: reto.tiempoEstimado || '1–2 h',
-      herramientas: ['Figma / VS Code / DaVinci / GitHub'],
-      pasos: reto.pasos || [],
-      rubrica: (reto.criteriosCalidad || []).slice(0, 3),
-    },
+    miniProyecto,
   }
 }
 
 function adaptMap(source) {
   return Object.fromEntries(
-    Object.entries(source || {}).map(([id, mod]) => [id, adaptLegacyModule(mod)])
+    Object.entries(source || {}).map(([id, mod]) => [id, adaptAuthored(id, mod)])
   )
 }
 
 export const LEARNING_CATALOG = {
-  ...NIVEL_0_LEARNING,
+  ...adaptMap(NIVEL_0_LEARNING),
   ...adaptMap(NIVEL_1_CONTENT),
   ...adaptMap(NIVEL_2_CONTENT),
   ...adaptMap(NIVEL_3_CONTENT),
@@ -49,38 +64,42 @@ export function hasAuthoredContent(moduleId) {
 
 /**
  * Devuelve el contenido completo si existe para el módulo; de lo contrario,
- * devuelve una estructura honesta ("Guía extendida en preparación") que habilita
- * igualmente el Mini-Proyecto libre + Evaluador Gemini + Nota Feynman + RAPs.
+ * devuelve una estructura honesta ("Guía extendida en preparación") acompañada
+ * de su mini-proyecto específico del mapa completo (N0–N4) listo para evaluar con Gemini.
  */
 export function getLearningModule(modulo, nivel) {
   if (!modulo) return null
   const authored = LEARNING_CATALOG[modulo.id] || LEARNING_CATALOG[modulo.codigo]
   if (authored) return authored
 
-  const deliverableTitle = nivel?.entregable_portafolio?.titulo || `Entregable de ${nivel?.nombre || 'este nivel'}`
+  const mappedProject = getModuleProject(modulo.id)
+  const integrator = getIntegratorProject(nivel?.id)
   const subtemasList = modulo.subtemas || []
 
   return {
     hasFullContent: false,
-    resumen: `Guía extendida en preparación para ${modulo.nombre}. Ya puedes estudiar los subtemas con la guía básica, construir tu mini-proyecto libre, evaluarlo con Gemini y consolidar tu Nota Feynman.`,
+    resumen: `Guía extendida en preparación para ${modulo.nombre}. Ya tienes su Mini-Proyecto específico diseñado para aportar al Proyecto Integrador del Nivel ${nivel?.id ?? ''}, evaluable directamente con Gemini.`,
     subtemas: [],
     quiz: [],
-    miniProyecto: {
+    miniProyecto: mappedProject || {
       titulo: `Mini-Proyecto práctico: ${modulo.nombre}`,
-      escenario: `Demuestra dominio práctico de "${modulo.nombre}" (${modulo.origen} ${modulo.codigo}) construyendo una pieza corta aplicable a "${deliverableTitle}".`,
-      entregable: `Enlace público (GitHub, Vercel, Figma, Drive o Behance), explicación de decisiones técnicas y/o hasta 2 capturas cubriendo: ${subtemasList.join(', ')}.`,
-      tiempoEstimado: '1–3 h',
-      herramientas: ['GitHub / CodePen', 'Figma / Editor multimedia', 'Notion / Markdown'],
+      objetivo: `Aplicar ${modulo.nombre} en un entregable concreto y evaluable.`,
+      escenario: `Demuestra dominio práctico de "${modulo.nombre}" (${modulo.origen} ${modulo.codigo}).`,
+      retoBase: `Construye una pieza corta aplicando: ${subtemasList.join(', ')}.`,
+      plusIndustria: 'Versiona en GitHub o documenta decisiones técnicas, accesibilidad y rendimiento.',
+      aporteAlPortafolio: `Aporta evidencia práctica directa hacia "${integrator?.titulo || 'el Proyecto Integrador del nivel'}".`,
+      entregable: 'Enlace público, explicación técnica y/o hasta 2 capturas.',
+      tiempoEstimado: '1.5–2.5 h',
+      herramientas: ['GitHub / Figma / VS Code'],
       pasos: [
-        `Elige un caso práctico real que aplique al menos 2 subtemas clave: ${subtemasList.slice(0, 3).join(' · ')}.`,
-        'Construye un prototipo, script, diseño o pieza funcional breve y verificable.',
-        'Documenta el problema, tus decisiones técnicas y adjunta enlace y/o capturas abajo.',
-        'Evalúa tu entrega con Gemini para recibir puntaje, rúbrica detallada y plan de mejora.',
+        `Elige un caso real aplicando al menos 2 subtemas: ${subtemasList.slice(0, 3).join(' · ')}.`,
+        'Construye un entregable concreto cumpliendo el Reto Base y el Plus de Industria.',
+        'Adjunta enlace, texto/código y capturas para evaluación con Gemini.',
       ],
       rubrica: [
-        `Aplica correctamente los fundamentos prácticos de ${modulo.nombre} en un escenario real.`,
-        'Muestra orden técnico, claridad visual/estructural y criterio de ingeniería multimedia.',
-        'Incluye evidencia verificable (código, capturas o enlace explicado) lista para evolucionar a portafolio.',
+        `Cumple el reto base de ${modulo.nombre} con rigor técnico.`,
+        'Integra estándar profesional de industria (orden, accesibilidad, rendimiento o documentación).',
+        'Aporta evidencia clara y reutilizable hacia el Proyecto Integrador del nivel.',
       ],
     },
   }

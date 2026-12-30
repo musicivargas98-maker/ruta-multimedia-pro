@@ -23,6 +23,7 @@ import {
   MAX_EVAL_IMAGES,
   buildFallbackGeminiPrompt,
   compressImageFile,
+  createPortfolioThumbnail,
   verdictToModuleEstado,
   verdictToRapLevel,
 } from '../utils/evaluation'
@@ -178,7 +179,11 @@ export function GeminiProjectLab({
           miniProject: {
             titulo: miniProyecto.titulo,
             escenario: miniProyecto.escenario,
+            retoBase: miniProyecto.retoBase,
+            plusIndustria: miniProyecto.plusIndustria,
+            aporteAlPortafolio: miniProyecto.aporteAlPortafolio,
             entregable: miniProyecto.entregable,
+            herramientas: miniProyecto.herramientas,
             rubrica,
           },
           senaRaps: linkedCompetencias.flatMap((c) =>
@@ -290,21 +295,45 @@ export function GeminiProjectLab({
     })
   }
 
-  const handlePromote = () => {
+  const handlePromote = async () => {
     if (!activeFeedback) return
+    const draft = activeFeedback.portfolioDraft || {}
+    const thumbs = []
+    for (const img of images.slice(0, 2)) {
+      const thumb = await createPortfolioThumbnail(img.previewUrl)
+      if (thumb) thumbs.push(thumb)
+    }
+
     onPromoteToPortfolio({
       moduleId: modulo.id,
       moduleName: modulo.nombre,
       moduleCode: modulo.codigo,
       nivelId: nivel.id,
-      title: miniProyecto.titulo,
+      title: draft.title || miniProyecto.titulo,
+      problem: draft.problem || miniProyecto.escenario || '',
+      solution:
+        draft.solution ||
+        activeFeedback.summary ||
+        miniProyecto.retoBase ||
+        '',
+      toolsUsed:
+        Array.isArray(draft.toolsUsed) && draft.toolsUsed.length > 0
+          ? draft.toolsUsed
+          : miniProyecto.herramientas || [],
+      keyTakeaway:
+        draft.keyTakeaway ||
+        activeFeedback.nextStep ||
+        miniProyecto.aporteAlPortafolio ||
+        '',
+      aporteAlPortafolio: miniProyecto.aporteAlPortafolio || '',
       url: (retoState?.url || activeFeedback.url || '').trim(),
+      screenshots: thumbs,
       score: activeFeedback.score,
     })
     onNotify?.({
       ok: true,
       celebration: true,
-      message: `"${miniProyecto.titulo}" promovido a tu pestaña Portafolio.`,
+      message: `Caso de Estudio "${draft.title || miniProyecto.titulo}" guardado en tu Portafolio (editable y exportable a Markdown).`,
     })
   }
 
@@ -345,12 +374,45 @@ export function GeminiProjectLab({
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-3">
-            <div className="space-y-1 text-xs leading-relaxed text-zinc-200 sm:text-sm">
+            {/* 3 Explicit Pillars: Reto Base (UNAD) + Plus Industria + Aporte al Portafolio */}
+            <div className="space-y-2">
+              {miniProyecto.retoBase && (
+                <div className="rounded-xl border border-white/10 bg-zinc-950/75 p-3 text-xs leading-relaxed text-zinc-200">
+                  <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                    Reto base (UNAD)
+                  </span>
+                  <RichText text={miniProyecto.retoBase} />
+                </div>
+              )}
+
+              {miniProyecto.plusIndustria && (
+                <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.06] p-3 text-xs leading-relaxed text-zinc-200">
+                  <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                    Plus de industria (estándar profesional)
+                  </span>
+                  <RichText text={miniProyecto.plusIndustria} />
+                </div>
+              )}
+
+              {miniProyecto.aporteAlPortafolio && (
+                <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-3 text-xs leading-relaxed text-zinc-200">
+                  <span className="mb-0.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                    <FolderGit2 className="h-3 w-3" />
+                    Aporte al Proyecto Integrador del Nivel {nivel.id}
+                  </span>
+                  <RichText text={miniProyecto.aporteAlPortafolio} />
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1 text-xs leading-relaxed text-zinc-300">
+              {miniProyecto.escenario && (
+                <p>
+                  <strong className="text-zinc-100">Escenario real:</strong>{' '}
+                  <RichText text={miniProyecto.escenario} />
+                </p>
+              )}
               <p>
-                <strong className="text-zinc-50">Escenario real:</strong>{' '}
-                <RichText text={miniProyecto.escenario} />
-              </p>
-              <p className="text-zinc-300">
                 <strong className="text-zinc-100">Entregable exacto:</strong>{' '}
                 <RichText text={miniProyecto.entregable} />
               </p>
@@ -714,6 +776,32 @@ export function GeminiProjectLab({
             <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/[0.08] p-3.5 text-xs leading-relaxed text-zinc-200">
               <strong className="text-indigo-200">Siguiente paso profesional: </strong>
               {activeFeedback.nextStep}
+            </div>
+          )}
+
+          {/* Auto-generated Case Study Preview when score >= 80 */}
+          {activeFeedback.score >= 80 && activeFeedback.portfolioDraft && (
+            <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/[0.07] p-4 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                  <FolderGit2 className="h-3.5 w-3.5" />
+                  Borrador de Caso de Estudio listo para Portafolio
+                </span>
+                <span className="text-[10px] text-emerald-200/80">
+                  Editable y exportable a Markdown al promover
+                </span>
+              </div>
+              <p className="text-xs font-bold text-zinc-50">{activeFeedback.portfolioDraft.title}</p>
+              <p className="text-xs text-zinc-300">
+                <strong className="text-zinc-100">Problema:</strong> {activeFeedback.portfolioDraft.problem}
+              </p>
+              <p className="text-xs text-zinc-300">
+                <strong className="text-zinc-100">Solución:</strong> {activeFeedback.portfolioDraft.solution}
+              </p>
+              <p className="text-xs text-zinc-300">
+                <strong className="text-zinc-100">Aprendizaje clave:</strong>{' '}
+                {activeFeedback.portfolioDraft.keyTakeaway}
+              </p>
             </div>
           )}
 

@@ -92,6 +92,11 @@ export function buildFallbackGeminiPrompt({
     `MÓDULO: ${modulo.nombre} (${modulo.origen} ${modulo.codigo}) — ${nivel.nombre}`,
     `MINI-PROYECTO: ${miniProyecto?.titulo || 'Entrega práctica'}`,
     miniProyecto?.escenario ? `ESCENARIO: ${miniProyecto.escenario}` : '',
+    miniProyecto?.retoBase ? `RETO BASE (UNAD): ${miniProyecto.retoBase}` : '',
+    miniProyecto?.plusIndustria ? `PLUS DE INDUSTRIA: ${miniProyecto.plusIndustria}` : '',
+    miniProyecto?.aporteAlPortafolio
+      ? `APORTE AL PROYECTO INTEGRADOR: ${miniProyecto.aporteAlPortafolio}`
+      : '',
     miniProyecto?.entregable ? `ENTREGABLE ESPERADO: ${miniProyecto.entregable}` : '',
     '',
     'RÚBRICA DE EVALUACIÓN (califica cada criterio como CUMPLE, PARCIAL o FALTA con comentario específico):',
@@ -113,6 +118,7 @@ export function buildFallbackGeminiPrompt({
     '3. Lo que hice bien (viñetas concretas).',
     '4. Máximo 3 acciones priorizadas para mejorar en mi siguiente iteración.',
     '5. Siguiente paso profesional para llevar esto a mi portafolio.',
+    '6. Si mi puntaje es >= 80/100, redacta un borrador de Caso de Estudio (Título, Problema, Solución, Herramientas usadas y Aprendizaje clave) listo para publicar en GitHub/LinkedIn/Behance.',
   ]
     .filter((line) => line !== undefined)
     .join('\n')
@@ -128,4 +134,70 @@ export function verdictToRapLevel(verdict, score = 0) {
   if (verdict === 'Dominado' || score >= 80) return 'dominado'
   if (verdict === 'Reforzando' || score >= 60) return 'intermedio'
   return 'por_reforzar'
+}
+
+/**
+ * Crea una miniatura ligera (<= 480px, JPEG 0.6) para guardar capturas dentro de un
+ * Caso de Estudio en localStorage sin arriesgar la cuota del navegador.
+ */
+export function createPortfolioThumbnail(dataUrl, maxSide = 480, quality = 0.6) {
+  return new Promise((resolve) => {
+    if (!dataUrl) {
+      resolve(null)
+      return
+    }
+    const img = new Image()
+    img.onerror = () => resolve(null)
+    img.onload = () => {
+      const origW = img.naturalWidth || img.width
+      const origH = img.naturalHeight || img.height
+      const scale = Math.min(1, maxSide / Math.max(origW, origH))
+      const w = Math.max(1, Math.round(origW * scale))
+      const h = Math.max(1, Math.round(origH * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(null)
+        return
+      }
+      ctx.fillStyle = '#09090b'
+      ctx.fillRect(0, 0, w, h)
+      ctx.drawImage(img, 0, 0, w, h)
+      resolve(canvas.toDataURL('image/jpeg', quality))
+    }
+    img.src = dataUrl
+  })
+}
+
+/**
+ * Genera un Caso de Estudio limpio en Markdown listo para pegar en GitHub, LinkedIn o Behance.
+ */
+export function buildCaseStudyMarkdown(caseStudy) {
+  const tools = Array.isArray(caseStudy.toolsUsed) && caseStudy.toolsUsed.length > 0
+    ? caseStudy.toolsUsed.map((t) => `\`${t}\``).join(' · ')
+    : '`Ingeniería Multimedia`'
+
+  return [
+    `# ${caseStudy.title || caseStudy.moduleName}`,
+    '',
+    `> **Nivel ${caseStudy.nivelId}** · Módulo \`${caseStudy.moduleCode || caseStudy.moduleId}\` (${caseStudy.moduleName}) · Evaluación práctica: **${caseStudy.score}/100**`,
+    '',
+    caseStudy.url ? `**Enlace del proyecto:** ${caseStudy.url}\n` : '',
+    '## 1. Problema y contexto',
+    caseStudy.problem || 'Describe aquí el problema real abordado.',
+    '',
+    '## 2. Solución implementada',
+    caseStudy.solution || 'Describe aquí tu solución y decisiones técnicas.',
+    '',
+    '## 3. Herramientas y tecnologías',
+    tools,
+    '',
+    '## 4. Aprendizaje clave e impacto',
+    caseStudy.keyTakeaway || 'Síntesis del valor generado para proyectos reales.',
+    caseStudy.aporteAlPortafolio ? `\n**Hilo al Proyecto Integrador:** ${caseStudy.aporteAlPortafolio}` : '',
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n')
 }

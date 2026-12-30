@@ -11,8 +11,15 @@ import {
   Clock,
   Award,
   Trash2,
+  Copy,
+  Check,
+  Pencil,
+  Trophy,
+  X,
 } from 'lucide-react'
 import { isValidHttpsUrl } from '../utils/styles'
+import { getIntegratorProject } from '../data/learning/index'
+import { buildCaseStudyMarkdown } from '../utils/evaluation'
 
 function detectPlatform(rawUrl) {
   const lower = (rawUrl || '').trim().toLowerCase()
@@ -49,7 +56,266 @@ function getReadinessInfo(percent, isPublished) {
   }
 }
 
-function PortfolioLevelCard({ nivel, savedUrl, domMods, totalMods, microRetos, onSaveUrl }) {
+function CaseStudyCard({ item, onUpdate, onRemove, onNotify }) {
+  const [editing, setEditing] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [form, setForm] = useState({
+    title: item.title || '',
+    problem: item.problem || '',
+    solution: item.solution || '',
+    toolsText: (item.toolsUsed || []).join(', '),
+    keyTakeaway: item.keyTakeaway || '',
+    url: item.url || '',
+  })
+
+  useEffect(() => {
+    setForm({
+      title: item.title || '',
+      problem: item.problem || '',
+      solution: item.solution || '',
+      toolsText: (item.toolsUsed || []).join(', '),
+      keyTakeaway: item.keyTakeaway || '',
+      url: item.url || '',
+    })
+  }, [item])
+
+  const handleSave = (e) => {
+    e.preventDefault()
+    const toolsUsed = form.toolsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    onUpdate?.(item.moduleId, {
+      title: form.title.trim() || item.moduleName,
+      problem: form.problem.trim(),
+      solution: form.solution.trim(),
+      toolsUsed,
+      keyTakeaway: form.keyTakeaway.trim(),
+      url: form.url.trim(),
+    })
+    setEditing(false)
+    onNotify?.({ ok: true, message: `Caso de Estudio "${form.title.trim() || item.title}" actualizado.` })
+  }
+
+  const handleCopyMarkdown = async () => {
+    const md = buildCaseStudyMarkdown(item)
+    try {
+      await navigator.clipboard.writeText(md)
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = md
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2500)
+    onNotify?.({
+      ok: true,
+      message: 'Caso de Estudio copiado en Markdown (listo para GitHub, LinkedIn o Behance).',
+    })
+  }
+
+  return (
+    <article className="rounded-xl border border-white/10 bg-zinc-950/85 p-4 space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded border border-emerald-400/35 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              Gemini {item.score}/100
+            </span>
+            <span className="font-mono text-[10px] text-zinc-400">
+              Nivel {item.nivelId} · {item.moduleCode}
+            </span>
+          </div>
+          <h4 className="text-sm font-bold text-zinc-50">{item.title}</h4>
+          <p className="text-[11px] text-zinc-500">{item.moduleName}</p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            data-tooltip="Copiar Caso de Estudio en Markdown"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 transition hover:border-indigo-400/40 hover:text-indigo-200 cursor-pointer"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{copied ? 'Copiado' : 'Markdown'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            data-tooltip={editing ? 'Cancelar edición' : 'Editar Caso de Estudio'}
+            aria-label={editing ? 'Cancelar edición' : 'Editar Caso de Estudio'}
+            className="rounded-lg border border-white/10 bg-zinc-900 p-1.5 text-zinc-400 transition hover:border-white/25 hover:text-zinc-100 cursor-pointer"
+          >
+            {editing ? <X className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
+          </button>
+
+          {onRemove && (
+            <button
+              type="button"
+              onClick={() => onRemove(item.moduleId)}
+              aria-label={`Quitar ${item.title} del Portafolio`}
+              data-tooltip="Quitar del Portafolio"
+              className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {item.screenshots?.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {item.screenshots.map((src, idx) => (
+            <img
+              key={idx}
+              src={src}
+              alt={`Captura ${idx + 1} de ${item.title}`}
+              className="h-28 w-full rounded-lg border border-white/10 object-cover"
+            />
+          ))}
+        </div>
+      )}
+
+      {editing ? (
+        <form onSubmit={handleSave} className="space-y-2.5 border-t border-white/10 pt-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-zinc-400">Título del caso</label>
+            <input
+              type="text"
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-100 outline-none focus:border-indigo-400/60"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-zinc-400">Problema abordado</label>
+            <textarea
+              rows={2}
+              value={form.problem}
+              onChange={(e) => setForm((f) => ({ ...f, problem: e.target.value }))}
+              className="w-full rounded-lg border border-white/10 bg-zinc-900 p-2 text-xs text-zinc-100 outline-none focus:border-indigo-400/60"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-zinc-400">Solución implementada</label>
+            <textarea
+              rows={2}
+              value={form.solution}
+              onChange={(e) => setForm((f) => ({ ...f, solution: e.target.value }))}
+              className="w-full rounded-lg border border-white/10 bg-zinc-900 p-2 text-xs text-zinc-100 outline-none focus:border-indigo-400/60"
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-zinc-400">
+                Herramientas (separadas por coma)
+              </label>
+              <input
+                type="text"
+                value={form.toolsText}
+                onChange={(e) => setForm((f) => ({ ...f, toolsText: e.target.value }))}
+                className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-100 outline-none focus:border-indigo-400/60"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-zinc-400">Enlace HTTPS</label>
+              <input
+                type="url"
+                value={form.url}
+                onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
+                placeholder="https://..."
+                className="w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-100 outline-none focus:border-indigo-400/60"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-zinc-400">Aprendizaje clave</label>
+            <textarea
+              rows={2}
+              value={form.keyTakeaway}
+              onChange={(e) => setForm((f) => ({ ...f, keyTakeaway: e.target.value }))}
+              className="w-full rounded-lg border border-white/10 bg-zinc-900 p-2 text-xs text-zinc-100 outline-none focus:border-indigo-400/60"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 cursor-pointer"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>Guardar cambios</span>
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="space-y-2 border-t border-white/[0.08] pt-2.5 text-xs leading-relaxed text-zinc-300">
+          {item.problem && (
+            <p>
+              <strong className="text-zinc-100">Problema:</strong> {item.problem}
+            </p>
+          )}
+          {item.solution && (
+            <p>
+              <strong className="text-zinc-100">Solución:</strong> {item.solution}
+            </p>
+          )}
+          {item.keyTakeaway && (
+            <p>
+              <strong className="text-zinc-100">Aprendizaje clave:</strong> {item.keyTakeaway}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap gap-1.5">
+              {(item.toolsUsed || []).map((tool, idx) => (
+                <span
+                  key={idx}
+                  className="rounded border border-white/10 bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-zinc-300"
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
+            {isValidHttpsUrl(item.url) && (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-300 hover:text-indigo-200"
+              >
+                <span>Abrir proyecto</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </article>
+  )
+}
+
+function PortfolioLevelCard({
+  nivel,
+  integrator,
+  geminiApprovedCount,
+  savedUrl,
+  domMods,
+  totalMods,
+  microRetos,
+  onSaveUrl,
+}) {
   const [draft, setDraft] = useState(savedUrl || '')
   const [error, setError] = useState('')
 
@@ -132,17 +398,28 @@ function PortfolioLevelCard({ nivel, savedUrl, domMods, totalMods, microRetos, o
           onSubmit={handleSave}
           className="lg:col-span-7 rounded-xl border border-white/10 bg-zinc-950/65 p-4 space-y-3"
         >
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-indigo-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Entregable obligatorio
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-indigo-300">
+                <Trophy className="h-3.5 w-3.5" />
+                Proyecto Integrador Estrella · Nivel {nivel.id}
+              </div>
+              <span className="font-mono text-[10px] text-emerald-300 tabular-nums">
+                {geminiApprovedCount}/{totalMods} mini-trabajos aprobados (≥ 80)
+              </span>
             </div>
             <h4 className="text-sm font-semibold text-zinc-100">
-              {nivel.entregable_portafolio.titulo}
+              {integrator?.titulo || nivel.entregable_portafolio.titulo}
             </h4>
             <p className="text-xs leading-relaxed text-zinc-400">
-              {nivel.entregable_portafolio.descripcion}
+              {integrator?.descripcion || nivel.entregable_portafolio.descripcion}
             </p>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800 pt-0">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 transition-all duration-500"
+                style={{ width: `${totalMods > 0 ? Math.round((geminiApprovedCount / totalMods) * 100) : 0}%` }}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5 pt-1">
@@ -300,7 +577,9 @@ export function PortfolioView({
   progress,
   stats,
   onSavePortfolioUrl,
+  onUpdatePromotedItem,
   onRemovePromotedItem,
+  onNotify,
 }) {
   const promotedItems = Array.isArray(progress.portfolioExtras) ? progress.portfolioExtras : []
 
@@ -333,60 +612,30 @@ export function PortfolioView({
         </div>
       </div>
 
-      {/* Promoted Gemini Mini-Projects Section */}
+      {/* Promoted Gemini Case Studies Section */}
       {promotedItems.length > 0 && (
-        <section className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.05] p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+        <section className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.05] p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Award className="h-4 w-4 text-emerald-400" />
               <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                Mini-proyectos promovidos desde Gemini Lab ({promotedItems.length})
+                Casos de Estudio promovidos desde Gemini Lab ({promotedItems.length})
               </h3>
             </div>
+            <span className="text-[11px] text-zinc-400">
+              Editables y listos para copiar en Markdown a GitHub, LinkedIn o Behance
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {promotedItems.map((item) => (
-              <div
+              <CaseStudyCard
                 key={item.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-zinc-950/80 p-3.5"
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                      {item.score}/100
-                    </span>
-                    <span className="font-mono text-[10px] text-zinc-400">
-                      N{item.nivelId} · {item.moduleCode}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-zinc-100">{item.title}</p>
-                  <p className="truncate text-[11px] text-zinc-500">{item.moduleName}</p>
-                  {isValidHttpsUrl(item.url) && (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-medium text-indigo-300 hover:text-indigo-200"
-                    >
-                      <span>Abrir entregable</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-
-                {onRemovePromotedItem && (
-                  <button
-                    type="button"
-                    onClick={() => onRemovePromotedItem(item.moduleId)}
-                    aria-label={`Quitar ${item.title} de destacados`}
-                    data-tooltip="Quitar de destacados"
-                    className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
+                item={item}
+                onUpdate={onUpdatePromotedItem}
+                onRemove={onRemovePromotedItem}
+                onNotify={onNotify}
+              />
             ))}
           </div>
         </section>
@@ -399,6 +648,8 @@ export function PortfolioView({
           const domMods = nivel.modulos.filter(
             (m) => (progress.modules[m.id]?.estado || 'pendiente') === 'dominado'
           ).length
+          const levelStats = stats.levels.find((l) => l.id === nivel.id)
+          const integrator = getIntegratorProject(nivel.id)
           const microRetos = nivel.modulos
             .map((m) => ({
               id: m.id,
@@ -412,6 +663,8 @@ export function PortfolioView({
             <PortfolioLevelCard
               key={nivel.id}
               nivel={nivel}
+              integrator={integrator}
+              geminiApprovedCount={levelStats?.geminiApprovedCount || 0}
               savedUrl={savedUrl}
               domMods={domMods}
               totalMods={totalMods}

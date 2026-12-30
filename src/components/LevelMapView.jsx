@@ -10,9 +10,11 @@ import {
   Check,
   Briefcase,
   Sparkles,
+  Trophy,
+  ArrowRight,
 } from 'lucide-react'
 import { ORIGIN_CONFIG, MODULE_STATUS_CONFIG } from '../utils/styles'
-import { hasAuthoredContent } from '../data/learning/index'
+import { hasAuthoredContent, getIntegratorProject } from '../data/learning/index'
 
 const ORIGIN_OPTIONS = [
   { value: 'ALL', label: 'Todos' },
@@ -27,7 +29,14 @@ const STATUS_OPTIONS = [
   { value: 'dominado', label: 'Dominado' },
 ]
 
-export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, onFocusHandled }) {
+export function LevelMapView({
+  niveles,
+  progress,
+  onSelectModule,
+  onOpenPortfolio,
+  focusRequest,
+  onFocusHandled,
+}) {
   const [originFilter, setOriginFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
@@ -112,7 +121,12 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
       const reforzandoCount = nivel.modulos.filter(
         (m) => (progress.modules[m.id]?.estado || 'pendiente') === 'reforzando'
       ).length
+      const geminiApprovedCount = nivel.modulos.filter((m) =>
+        (progress.modules[m.id]?.reto?.iterations || []).some((it) => (it.score || 0) >= 80)
+      ).length
       const percent = totalCount > 0 ? Math.round((dominadosCount / totalCount) * 100) : 0
+      const integratorPercent =
+        totalCount > 0 ? Math.round((geminiApprovedCount / totalCount) * 100) : 0
 
       return {
         ...nivel,
@@ -120,6 +134,9 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
         totalCount,
         dominadosCount,
         reforzandoCount,
+        geminiApprovedCount,
+        integratorPercent,
+        integratorProject: getIntegratorProject(nivel.id),
         percent,
         isComplete: totalCount > 0 && dominadosCount === totalCount,
       }
@@ -429,6 +446,62 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
                     </div>
                   )}
                 </button>
+
+                {/* Proyecto Integrador Estrella del Nivel (siempre visible en cada Nivel) */}
+                {nivel.integratorProject && (
+                  <div className="border-t border-white/10 bg-gradient-to-r from-indigo-500/[0.08] via-zinc-950/80 to-emerald-500/[0.07] px-4 py-3">
+                    <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-indigo-400/35 bg-indigo-500/15 text-indigo-300">
+                          <Trophy className="h-3.5 w-3.5" />
+                        </span>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                              Proyecto Integrador del Nivel {nivel.id}
+                            </span>
+                            <span className="font-mono text-[10px] text-emerald-300 tabular-nums">
+                              {nivel.geminiApprovedCount}/{nivel.totalCount} mini-trabajos aprobados por Gemini
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-zinc-100">
+                            {nivel.integratorProject.titulo}
+                          </p>
+                          <p className="text-[11px] leading-snug text-zinc-400">
+                            {nivel.integratorProject.subtitulo}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0 md:min-w-[230px]">
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between font-mono text-[10px] text-zinc-400 tabular-nums">
+                            <span>Avance Integrador</span>
+                            <strong className="text-zinc-100">{nivel.integratorPercent}%</strong>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                            <div
+                              className="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 transition-all duration-500"
+                              style={{ width: `${nivel.integratorPercent}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        {onOpenPortfolio && (
+                          <button
+                            type="button"
+                            onClick={onOpenPortfolio}
+                            data-tooltip="Ir a Portafolio y Empleo"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-zinc-900/90 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 transition hover:border-indigo-400/40 hover:text-indigo-200 cursor-pointer"
+                          >
+                            <span>Portafolio</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Modules List */}
                 {isOpen && (

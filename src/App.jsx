@@ -137,6 +137,7 @@ export default function App() {
     recordEvaluationIteration,
     applySuggestedEvaluation,
     promoteToPortfolio,
+    updatePromotedPortfolioItem,
     removePromotedPortfolioItem,
     setRapNivelReal,
     setPortfolioUrl,
@@ -288,6 +289,7 @@ export default function App() {
             niveles={curriculum.niveles}
             progress={progress}
             onSelectModule={setSelectedModule}
+            onOpenPortfolio={() => handleSelectTab('portafolio')}
             focusRequest={focusLevelReq}
             onFocusHandled={handleFocusHandled}
           />
@@ -319,7 +321,9 @@ export default function App() {
             progress={progress}
             stats={stats}
             onSavePortfolioUrl={handleSavePortfolioUrl}
+            onUpdatePromotedItem={updatePromotedPortfolioItem}
             onRemovePromotedItem={removePromotedPortfolioItem}
+            onNotify={showToast}
           />
         )}
 

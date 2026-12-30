@@ -52,19 +52,32 @@ export function SubmissionsView({
 
   const handlePromote = (item) => {
     const learning = getLearningModule(item.modulo, item.nivel)
+    const draft = item.latest?.portfolioDraft || {}
     onPromoteToPortfolio({
       moduleId: item.modulo.id,
       moduleName: item.modulo.nombre,
       moduleCode: item.modulo.codigo,
       nivelId: item.nivel.id,
-      title: learning?.miniProyecto?.titulo || item.modulo.nombre,
+      title: draft.title || learning?.miniProyecto?.titulo || item.modulo.nombre,
+      problem: draft.problem || learning?.miniProyecto?.escenario || '',
+      solution: draft.solution || item.latest?.summary || learning?.miniProyecto?.retoBase || '',
+      toolsUsed:
+        Array.isArray(draft.toolsUsed) && draft.toolsUsed.length > 0
+          ? draft.toolsUsed
+          : learning?.miniProyecto?.herramientas || [],
+      keyTakeaway:
+        draft.keyTakeaway ||
+        item.latest?.nextStep ||
+        learning?.miniProyecto?.aporteAlPortafolio ||
+        '',
+      aporteAlPortafolio: learning?.miniProyecto?.aporteAlPortafolio || '',
       url: (item.url || item.latest?.url || '').trim(),
       score: item.bestScore || 80,
     })
     onNotify?.({
       ok: true,
       celebration: true,
-      message: `"${item.modulo.nombre}" promovido a tu pestaña Portafolio.`,
+      message: `Caso de Estudio "${draft.title || item.modulo.nombre}" guardado en tu Portafolio.`,
     })
   }
 

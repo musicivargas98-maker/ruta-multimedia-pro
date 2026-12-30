@@ -50,6 +50,23 @@ function sanitizeIterations(rawList) {
       improvements: Array.isArray(it.improvements) ? it.improvements.slice(0, 3) : [],
       nextStep: typeof it.nextStep === 'string' ? it.nextStep : '',
       model: typeof it.model === 'string' ? it.model : '',
+      portfolioDraft:
+        it.portfolioDraft && typeof it.portfolioDraft === 'object'
+          ? {
+              title: typeof it.portfolioDraft.title === 'string' ? it.portfolioDraft.title : '',
+              problem:
+                typeof it.portfolioDraft.problem === 'string' ? it.portfolioDraft.problem : '',
+              solution:
+                typeof it.portfolioDraft.solution === 'string' ? it.portfolioDraft.solution : '',
+              toolsUsed: Array.isArray(it.portfolioDraft.toolsUsed)
+                ? it.portfolioDraft.toolsUsed.filter((t) => typeof t === 'string').slice(0, 8)
+                : [],
+              keyTakeaway:
+                typeof it.portfolioDraft.keyTakeaway === 'string'
+                  ? it.portfolioDraft.keyTakeaway
+                  : '',
+            }
+          : null,
     }))
 }
 
@@ -64,7 +81,17 @@ function sanitizePortfolioExtras(rawList) {
       moduleCode: typeof p.moduleCode === 'string' ? p.moduleCode : '',
       nivelId: typeof p.nivelId === 'number' ? p.nivelId : 0,
       title: typeof p.title === 'string' ? p.title : p.moduleName || 'Mini-Proyecto destacado',
+      problem: typeof p.problem === 'string' ? p.problem : '',
+      solution: typeof p.solution === 'string' ? p.solution : '',
+      toolsUsed: Array.isArray(p.toolsUsed)
+        ? p.toolsUsed.filter((t) => typeof t === 'string' && t.trim()).slice(0, 10)
+        : [],
+      keyTakeaway: typeof p.keyTakeaway === 'string' ? p.keyTakeaway : '',
+      aporteAlPortafolio: typeof p.aporteAlPortafolio === 'string' ? p.aporteAlPortafolio : '',
       url: typeof p.url === 'string' ? p.url : '',
+      screenshots: Array.isArray(p.screenshots)
+        ? p.screenshots.filter((s) => typeof s === 'string' && s.startsWith('data:image/')).slice(0, 2)
+        : [],
       score: typeof p.score === 'number' ? p.score : 80,
       promotedAt: typeof p.promotedAt === 'string' ? p.promotedAt : new Date().toISOString(),
     }))
@@ -554,6 +581,7 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
           : [],
         nextStep: evaluationPayload.nextStep || '',
         model: evaluationPayload.model || '',
+        portfolioDraft: evaluationPayload.portfolioDraft || null,
       }
       return {
         ...prev,
@@ -642,18 +670,45 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
   )
 
   const promoteToPortfolio = useCallback(
-    ({ moduleId, moduleName, moduleCode, nivelId, title, url, score }) => {
+    ({
+      moduleId,
+      moduleName,
+      moduleCode,
+      nivelId,
+      title,
+      problem = '',
+      solution = '',
+      toolsUsed = [],
+      keyTakeaway = '',
+      aporteAlPortafolio = '',
+      url = '',
+      screenshots = [],
+      score = 80,
+    }) => {
       const cleanUrl = (url || '').trim()
       setProgress((prev) => {
         const list = Array.isArray(prev.portfolioExtras) ? prev.portfolioExtras : []
+        const prevExisting = list.find((item) => item.moduleId === moduleId)
         const entry = {
           id: `promo-${moduleId}`,
           moduleId,
           moduleName,
           moduleCode,
           nivelId,
-          title: (title || moduleName || 'Mini-Proyecto destacado').trim(),
-          url: cleanUrl,
+          title: (title || prevExisting?.title || moduleName || 'Caso de Estudio').trim(),
+          problem: (problem || prevExisting?.problem || '').trim(),
+          solution: (solution || prevExisting?.solution || '').trim(),
+          toolsUsed:
+            Array.isArray(toolsUsed) && toolsUsed.length > 0
+              ? toolsUsed
+              : prevExisting?.toolsUsed || [],
+          keyTakeaway: (keyTakeaway || prevExisting?.keyTakeaway || '').trim(),
+          aporteAlPortafolio: (aporteAlPortafolio || prevExisting?.aporteAlPortafolio || '').trim(),
+          url: cleanUrl || prevExisting?.url || '',
+          screenshots:
+            Array.isArray(screenshots) && screenshots.length > 0
+              ? screenshots.slice(0, 2)
+              : prevExisting?.screenshots || [],
           score: Math.round(Number(score) || 80),
           promotedAt: new Date().toISOString(),
         }
@@ -679,6 +734,16 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
     },
     []
   )
+
+  const updatePromotedPortfolioItem = useCallback((moduleId, patch) => {
+    setProgress((prev) => ({
+      ...prev,
+      updatedAt: new Date().toISOString(),
+      portfolioExtras: (prev.portfolioExtras || []).map((item) =>
+        item.moduleId === moduleId ? { ...item, ...patch } : item
+      ),
+    }))
+  }, [])
 
   const removePromotedPortfolioItem = useCallback((moduleId) => {
     setProgress((prev) => ({
@@ -806,6 +871,8 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
       let lvlDom = 0
       let lvlRef = 0
       let lvlPend = 0
+      let geminiApprovedCount = 0
+      let geminiAttemptedCount = 0
 
       for (const mod of nivel.modulos) {
         totalModules += 1
@@ -827,6 +894,14 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
           lvlPend += 1
         }
 
+        const iters = modState?.reto?.iterations || []
+        if (iters.length > 0) {
+          geminiAttemptedCount += 1
+          if (iters.some((it) => (it.score || 0) >= 80)) {
+            geminiApprovedCount += 1
+          }
+        }
+
         const subCount = mod.subtemas?.length || 0
         totalSubtemas += subCount
         if (modState?.subtemas_completados) {
@@ -838,6 +913,8 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
 
       const lvlTotal = nivel.modulos.length
       const lvlPercent = lvlTotal > 0 ? Math.round((lvlDom / lvlTotal) * 100) : 0
+      const integratorPercent =
+        lvlTotal > 0 ? Math.round((geminiApprovedCount / lvlTotal) * 100) : 0
       levels.push({
         id: nivel.id,
         nombre: nivel.nombre,
@@ -847,6 +924,9 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
         reforzando: lvlRef,
         pendientes: lvlPend,
         percent: lvlPercent,
+        geminiApprovedCount,
+        geminiAttemptedCount,
+        integratorPercent,
         isComplete: lvlTotal > 0 && lvlDom === lvlTotal,
       })
     }
@@ -1035,6 +1115,7 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
     recordEvaluationIteration,
     applySuggestedEvaluation,
     promoteToPortfolio,
+    updatePromotedPortfolioItem,
     removePromotedPortfolioItem,
     setRapNivelReal,
     setPortfolioUrl,

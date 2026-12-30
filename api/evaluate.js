@@ -44,6 +44,7 @@ function buildSystemInstruction() {
     '- Asigna veredicto coherente con el puntaje: < 60 => "Necesita base", 60..79 => "Reforzando", >= 80 => "Dominado".',
     '- Devuelve exactamente 1 entrada en rubricBreakdown por cada criterio de la rúbrica enviada.',
     '- Entrega máximo 3 mejoras concretas, priorizadas y ejecutables en la siguiente iteración.',
+    '- Cuando score >= 80, genera obligatoriamente el objeto `portfolioDraft` (`title`, `problem`, `solution`, `toolsUsed`, `keyTakeaway`) redactado en tono profesional listo para publicar como Caso de Estudio en GitHub, LinkedIn o Behance. Cuando score < 80, devuelve `portfolioDraft: null`.',
     '- Responde estrictamente en JSON válido siguiendo el esquema definido.',
   ].join('\n')
 }
@@ -76,6 +77,9 @@ function buildUserPrompt(payload) {
     '',
     `MINI-PROYECTO: ${miniProject.titulo || 'Entrega práctica del módulo'}`,
     miniProject.escenario ? `ESCENARIO: ${miniProject.escenario}` : '',
+    miniProject.retoBase ? `RETO BASE (UNAD): ${miniProject.retoBase}` : '',
+    miniProject.plusIndustria ? `PLUS DE INDUSTRIA: ${miniProject.plusIndustria}` : '',
+    miniProject.aporteAlPortafolio ? `APORTE AL PROYECTO INTEGRADOR: ${miniProject.aporteAlPortafolio}` : '',
     miniProject.entregable ? `ENTREGABLE ESPERADO: ${miniProject.entregable}` : '',
     '',
     'CRITERIOS DE RÚBRICA (evalúa cada uno como "cumple", "parcial" o "falta"):',
@@ -129,6 +133,22 @@ const RESPONSE_SCHEMA = {
       type: 'STRING',
       description: 'Siguiente paso profesional concreto para elevar el entregable',
     },
+    portfolioDraft: {
+      type: 'OBJECT',
+      nullable: true,
+      description: 'Obligatorio cuando score >= 80: borrador de Caso de Estudio listo para Portafolio; null si score < 80',
+      properties: {
+        title: { type: 'STRING' },
+        problem: { type: 'STRING' },
+        solution: { type: 'STRING' },
+        toolsUsed: {
+          type: 'ARRAY',
+          items: { type: 'STRING' },
+        },
+        keyTakeaway: { type: 'STRING' },
+      },
+      required: ['title', 'problem', 'solution', 'toolsUsed', 'keyTakeaway'],
+    },
   },
   required: [
     'score',
@@ -141,7 +161,39 @@ const RESPONSE_SCHEMA = {
   ],
 }
 
-function normalizeEvaluation(raw, fallbackCriteria) {
+function normalizePortfolioDraft(rawDraft, score, body) {
+  if (score < 80) return null
+  const mp = body?.miniProject || {}
+  const fallbackTools = Array.isArray(mp.herramientas) && mp.herramientas.length > 0
+    ? mp.herramientas
+    : [body?.moduleOrigin || 'UNAD', 'Ingeniería Multimedia']
+
+  const toolsUsed = Array.isArray(rawDraft?.toolsUsed)
+    ? rawDraft.toolsUsed.filter((t) => typeof t === 'string' && t.trim()).slice(0, 8)
+    : []
+
+  return {
+    title:
+      typeof rawDraft?.title === 'string' && rawDraft.title.trim()
+        ? rawDraft.title.trim()
+        : mp.titulo || body?.moduleName || 'Caso de Estudio Multimedia',
+    problem:
+      typeof rawDraft?.problem === 'string' && rawDraft.problem.trim()
+        ? rawDraft.problem.trim()
+        : mp.escenario || `Resolver el reto práctico de ${body?.moduleName || 'este módulo'} con estándar profesional.`,
+    solution:
+      typeof rawDraft?.solution === 'string' && rawDraft.solution.trim()
+        ? rawDraft.solution.trim()
+        : mp.retoBase || 'Implementación práctica evaluada bajo criterios de ingeniería multimedia e industria.',
+    toolsUsed: toolsUsed.length > 0 ? toolsUsed : fallbackTools,
+    keyTakeaway:
+      typeof rawDraft?.keyTakeaway === 'string' && rawDraft.keyTakeaway.trim()
+        ? rawDraft.keyTakeaway.trim()
+        : mp.aporteAlPortafolio || 'Consolidación práctica aplicable a proyectos reales y entrevistas remotas.',
+  }
+}
+
+function normalizeEvaluation(raw, fallbackCriteria, body) {
   const score = Math.max(0, Math.min(100, Math.round(Number(raw?.score) || 0)))
   const derivedVerdict = score >= 80 ? 'Dominado' : score >= 60 ? 'Reforzando' : 'Necesita base'
   const verdict = VERDICTS.has(raw?.verdict) ? raw.verdict : derivedVerdict
@@ -191,6 +243,7 @@ function normalizeEvaluation(raw, fallbackCriteria) {
       typeof raw?.nextStep === 'string' && raw.nextStep.trim()
         ? raw.nextStep.trim()
         : 'Aplica las mejoras sugeridas y registra una nueva iteración o promueve el proyecto a tu Portafolio.',
+    portfolioDraft: normalizePortfolioDraft(raw?.portfolioDraft, score, body),
   }
 }
 
@@ -345,7 +398,7 @@ export default async function handler(req, res) {
       ? body.miniProject.rubrica
       : ['Cumplimiento del objetivo', 'Calidad técnica', 'Preparación para portafolio']
 
-    const evaluation = normalizeEvaluation(parsed, fallbackCriteria)
+    const evaluation = normalizeEvaluation(parsed, fallbackCriteria, body)
     return res.status(200).json({
       ...evaluation,
       model,
