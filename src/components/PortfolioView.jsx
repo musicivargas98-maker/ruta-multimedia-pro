@@ -9,6 +9,8 @@ import {
   AlertCircle,
   Save,
   Clock,
+  Award,
+  Trash2,
 } from 'lucide-react'
 import { isValidHttpsUrl } from '../utils/styles'
 
@@ -293,7 +295,15 @@ function PortfolioLevelCard({ nivel, savedUrl, domMods, totalMods, microRetos, o
   )
 }
 
-export function PortfolioView({ niveles, progress, stats, onSavePortfolioUrl }) {
+export function PortfolioView({
+  niveles,
+  progress,
+  stats,
+  onSavePortfolioUrl,
+  onRemovePromotedItem,
+}) {
+  const promotedItems = Array.isArray(progress.portfolioExtras) ? progress.portfolioExtras : []
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/70 p-4 sm:flex-row sm:items-center sm:justify-between backdrop-blur-sm">
@@ -302,16 +312,85 @@ export function PortfolioView({ niveles, progress, stats, onSavePortfolioUrl }) 
             Portafolio Real y Desbloqueo de Empleo Remoto
           </h2>
           <p className="text-xs text-zinc-400">
-            Guarda el enlace HTTPS de cada entregable obligatorio (GitHub, Behance, Vercel, YouTube o Figma) para validar tu preparación laboral.
+            Guarda el enlace HTTPS de cada entregable obligatorio (GitHub, Behance, Vercel, YouTube o Figma) o promueve mini-proyectos evaluados ≥ 80/100 por Gemini.
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0 rounded-xl border border-white/10 bg-zinc-950/90 px-3 py-2">
-          <FolderGit2 className="h-4 w-4 text-emerald-400" />
-          <span className="font-mono text-xs text-zinc-200 tabular-nums">
-            {stats.portfolio.published}/{stats.portfolio.total} publicados
-          </span>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-950/90 px-3 py-2">
+            <FolderGit2 className="h-4 w-4 text-emerald-400" />
+            <span className="font-mono text-xs text-zinc-200 tabular-nums">
+              {stats.portfolio.published}/{stats.portfolio.total} niveles
+            </span>
+          </div>
+          {promotedItems.length > 0 && (
+            <div className="flex items-center gap-1.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-3 py-2">
+              <Award className="h-4 w-4 text-indigo-300" />
+              <span className="font-mono text-xs text-indigo-200 tabular-nums">
+                +{promotedItems.length} promovido{promotedItems.length > 1 ? 's' : ''}
+              </span>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Promoted Gemini Mini-Projects Section */}
+      {promotedItems.length > 0 && (
+        <section className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.05] p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Award className="h-4 w-4 text-emerald-400" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                Mini-proyectos promovidos desde Gemini Lab ({promotedItems.length})
+              </h3>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {promotedItems.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-zinc-950/80 p-3.5"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                      {item.score}/100
+                    </span>
+                    <span className="font-mono text-[10px] text-zinc-400">
+                      N{item.nivelId} · {item.moduleCode}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold text-zinc-100">{item.title}</p>
+                  <p className="truncate text-[11px] text-zinc-500">{item.moduleName}</p>
+                  {isValidHttpsUrl(item.url) && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-medium text-indigo-300 hover:text-indigo-200"
+                    >
+                      <span>Abrir entregable</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+
+                {onRemovePromotedItem && (
+                  <button
+                    type="button"
+                    onClick={() => onRemovePromotedItem(item.moduleId)}
+                    aria-label={`Quitar ${item.title} de destacados`}
+                    data-tooltip="Quitar de destacados"
+                    className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="space-y-3.5">
         {niveles.map((nivel) => {

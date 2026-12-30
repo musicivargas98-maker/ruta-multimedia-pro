@@ -24,7 +24,50 @@ function defaultRetoState() {
     url: '',
     notas: '',
     completed: false,
+    iterations: [],
   }
+}
+
+const RAP_RANK = { pendiente: 0, por_reforzar: 1, intermedio: 2, dominado: 3 }
+
+function sanitizeIterations(rawList) {
+  if (!Array.isArray(rawList)) return []
+  return rawList
+    .filter((it) => it && typeof it === 'object')
+    .slice(-15)
+    .map((it, idx) => ({
+      id: typeof it.id === 'string' ? it.id : `iter-${idx + 1}`,
+      attemptNumber: typeof it.attemptNumber === 'number' ? it.attemptNumber : idx + 1,
+      createdAt: typeof it.createdAt === 'string' ? it.createdAt : new Date().toISOString(),
+      url: typeof it.url === 'string' ? it.url : '',
+      notesPreview: typeof it.notesPreview === 'string' ? it.notesPreview : '',
+      imageCount: typeof it.imageCount === 'number' ? it.imageCount : 0,
+      score: typeof it.score === 'number' ? Math.max(0, Math.min(100, Math.round(it.score))) : 0,
+      verdict: typeof it.verdict === 'string' ? it.verdict : 'Reforzando',
+      summary: typeof it.summary === 'string' ? it.summary : '',
+      rubricBreakdown: Array.isArray(it.rubricBreakdown) ? it.rubricBreakdown.slice(0, 5) : [],
+      strengths: Array.isArray(it.strengths) ? it.strengths.slice(0, 5) : [],
+      improvements: Array.isArray(it.improvements) ? it.improvements.slice(0, 3) : [],
+      nextStep: typeof it.nextStep === 'string' ? it.nextStep : '',
+      model: typeof it.model === 'string' ? it.model : '',
+    }))
+}
+
+function sanitizePortfolioExtras(rawList) {
+  if (!Array.isArray(rawList)) return []
+  return rawList
+    .filter((p) => p && typeof p === 'object' && typeof p.moduleId === 'string')
+    .map((p) => ({
+      id: typeof p.id === 'string' ? p.id : `promo-${p.moduleId}`,
+      moduleId: p.moduleId,
+      moduleName: typeof p.moduleName === 'string' ? p.moduleName : '',
+      moduleCode: typeof p.moduleCode === 'string' ? p.moduleCode : '',
+      nivelId: typeof p.nivelId === 'number' ? p.nivelId : 0,
+      title: typeof p.title === 'string' ? p.title : p.moduleName || 'Mini-Proyecto destacado',
+      url: typeof p.url === 'string' ? p.url : '',
+      score: typeof p.score === 'number' ? p.score : 80,
+      promotedAt: typeof p.promotedAt === 'string' ? p.promotedAt : new Date().toISOString(),
+    }))
 }
 
 function hasModuleActivity(modState) {
@@ -41,6 +84,7 @@ function hasModuleActivity(modState) {
     modState.reto?.completed ||
     (modState.reto?.url || '').trim().length > 0 ||
     (modState.reto?.notas || '').trim().length > 0 ||
+    (modState.reto?.iterations?.length || 0) > 0 ||
     Object.values(modState.reto?.checklist || {}).some(Boolean)
   ) {
     return true
@@ -78,6 +122,7 @@ function buildDefaultState() {
     modules,
     senaRaps,
     portfolioUrls,
+    portfolioExtras: [],
     selectedLineaId: null,
     selectedElectivos: {
       interdisciplinar: [],
@@ -128,6 +173,7 @@ function mergeWithDefaults(raw) {
           if (typeof saved.reto.url === 'string') cleanReto.url = saved.reto.url
           if (typeof saved.reto.notas === 'string') cleanReto.notas = saved.reto.notas
           cleanReto.completed = Boolean(saved.reto.completed)
+          cleanReto.iterations = sanitizeIterations(saved.reto.iterations)
         }
 
         base.modules[modId] = {
@@ -160,6 +206,10 @@ function mergeWithDefaults(raw) {
         base.portfolioUrls[nivelId] = savedUrl
       }
     }
+  }
+
+  if (Array.isArray(raw.portfolioExtras)) {
+    base.portfolioExtras = sanitizePortfolioExtras(raw.portfolioExtras)
   }
 
   const validLineaIds = new Set(curriculumData.lineas_profundizacion.map((l) => l.id))
@@ -477,6 +527,167 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
     })
   }, [])
 
+  const recordEvaluationIteration = useCallback((moduleId, evaluationPayload) => {
+    let savedEntry = null
+    setProgress((prev) => {
+      const mod = prev.modules[moduleId]
+      if (!mod) return prev
+      const prevReto = mod.reto || defaultRetoState()
+      const prevIters = Array.isArray(prevReto.iterations) ? prevReto.iterations : []
+      const attemptNumber = prevIters.length + 1
+      savedEntry = {
+        id: `iter-${Date.now()}-${attemptNumber}`,
+        attemptNumber,
+        createdAt: new Date().toISOString(),
+        url: (evaluationPayload.url || '').trim(),
+        notesPreview: (evaluationPayload.notesPreview || '').trim().slice(0, 260),
+        imageCount: evaluationPayload.imageCount || 0,
+        score: Math.max(0, Math.min(100, Math.round(Number(evaluationPayload.score) || 0))),
+        verdict: evaluationPayload.verdict || 'Reforzando',
+        summary: evaluationPayload.summary || '',
+        rubricBreakdown: Array.isArray(evaluationPayload.rubricBreakdown)
+          ? evaluationPayload.rubricBreakdown
+          : [],
+        strengths: Array.isArray(evaluationPayload.strengths) ? evaluationPayload.strengths : [],
+        improvements: Array.isArray(evaluationPayload.improvements)
+          ? evaluationPayload.improvements.slice(0, 3)
+          : [],
+        nextStep: evaluationPayload.nextStep || '',
+        model: evaluationPayload.model || '',
+      }
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        modules: {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            reto: {
+              ...prevReto,
+              completed: prevReto.completed || savedEntry.score >= 60,
+              iterations: [...prevIters, savedEntry].slice(-15),
+            },
+          },
+        },
+      }
+    })
+    return savedEntry
+  }, [])
+
+  const applySuggestedEvaluation = useCallback(
+    (moduleId, { estado, rapIds = [], rapLevel = null }) => {
+      let completedNivel = null
+      let upgradedRapsCount = 0
+
+      setProgress((prev) => {
+        const mod = prev.modules[moduleId]
+        if (!mod) return prev
+
+        const prevEstado = mod.estado || 'pendiente'
+        const nextEstado = VALID_MODULE_STATES.has(estado) ? estado : prevEstado
+
+        const nextModules = {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            estado: nextEstado,
+          },
+        }
+
+        const nextSenaRaps = { ...prev.senaRaps }
+        if (rapLevel && VALID_RAP_LEVELS.has(rapLevel) && Array.isArray(rapIds)) {
+          const targetRank = RAP_RANK[rapLevel] ?? 0
+          for (const rapId of rapIds) {
+            const currentLevel = nextSenaRaps[rapId] || 'por_reforzar'
+            const currentRank = RAP_RANK[currentLevel] ?? 0
+            if (targetRank > currentRank) {
+              nextSenaRaps[rapId] = rapLevel
+              upgradedRapsCount += 1
+            }
+          }
+        }
+
+        if (nextEstado === 'dominado' && prevEstado !== 'dominado') {
+          const ownerNivel = curriculumData.niveles.find((n) =>
+            n.modulos.some((m) => m.id === moduleId)
+          )
+          if (ownerNivel) {
+            const wasComplete = ownerNivel.modulos.every(
+              (m) => (prev.modules[m.id]?.estado || 'pendiente') === 'dominado'
+            )
+            const isNowComplete = ownerNivel.modulos.every(
+              (m) => (nextModules[m.id]?.estado || 'pendiente') === 'dominado'
+            )
+            if (!wasComplete && isNowComplete) {
+              completedNivel = ownerNivel
+            }
+          }
+        }
+
+        return {
+          ...prev,
+          updatedAt: new Date().toISOString(),
+          modules: nextModules,
+          senaRaps: nextSenaRaps,
+        }
+      })
+
+      if (completedNivel && onLevelCompleted) {
+        onLevelCompleted(completedNivel)
+      }
+
+      return { upgradedRapsCount }
+    },
+    [onLevelCompleted]
+  )
+
+  const promoteToPortfolio = useCallback(
+    ({ moduleId, moduleName, moduleCode, nivelId, title, url, score }) => {
+      const cleanUrl = (url || '').trim()
+      setProgress((prev) => {
+        const list = Array.isArray(prev.portfolioExtras) ? prev.portfolioExtras : []
+        const entry = {
+          id: `promo-${moduleId}`,
+          moduleId,
+          moduleName,
+          moduleCode,
+          nivelId,
+          title: (title || moduleName || 'Mini-Proyecto destacado').trim(),
+          url: cleanUrl,
+          score: Math.round(Number(score) || 80),
+          promotedAt: new Date().toISOString(),
+        }
+        const existsIdx = list.findIndex((item) => item.moduleId === moduleId)
+        const nextList =
+          existsIdx >= 0
+            ? list.map((item, i) => (i === existsIdx ? entry : item))
+            : [entry, ...list]
+
+        const nextPortfolioUrls = { ...prev.portfolioUrls }
+        const lvlKey = String(nivelId)
+        if (isValidHttpsUrl(cleanUrl) && !isValidHttpsUrl(nextPortfolioUrls[lvlKey])) {
+          nextPortfolioUrls[lvlKey] = cleanUrl
+        }
+
+        return {
+          ...prev,
+          updatedAt: new Date().toISOString(),
+          portfolioUrls: nextPortfolioUrls,
+          portfolioExtras: nextList,
+        }
+      })
+    },
+    []
+  )
+
+  const removePromotedPortfolioItem = useCallback((moduleId) => {
+    setProgress((prev) => ({
+      ...prev,
+      updatedAt: new Date().toISOString(),
+      portfolioExtras: (prev.portfolioExtras || []).filter((item) => item.moduleId !== moduleId),
+    }))
+  }, [])
+
   const setRapNivelReal = useCallback((rapId, nivelReal) => {
     if (!VALID_RAP_LEVELS.has(nivelReal)) return
     setProgress((prev) => ({
@@ -708,6 +919,57 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
     const portfolioPublished = curriculumData.niveles.filter((n) =>
       isValidHttpsUrl(progress.portfolioUrls[String(n.id)])
     ).length
+    const promotedSet = new Set((progress.portfolioExtras || []).map((p) => p.moduleId))
+
+    // Aggregate mini-project deliveries & Gemini iterations for "Mis Entregas"
+    const deliveryItems = []
+    let totalAttempts = 0
+    let evaluatedCount = 0
+    let readyForPortfolioCount = 0
+    let needsIterationCount = 0
+    let scoreSum = 0
+
+    for (const nivel of curriculumData.niveles) {
+      for (const mod of nivel.modulos) {
+        const ms = progress.modules[mod.id]
+        const reto = ms?.reto
+        const iterations = Array.isArray(reto?.iterations) ? reto.iterations : []
+        const hasDraft =
+          Boolean((reto?.url || '').trim()) ||
+          Boolean((reto?.notas || '').trim()) ||
+          Boolean(reto?.completed)
+
+        if (iterations.length === 0 && !hasDraft) continue
+
+        totalAttempts += iterations.length
+        const latest = iterations.length > 0 ? iterations[iterations.length - 1] : null
+        const bestScore =
+          iterations.length > 0 ? Math.max(...iterations.map((it) => it.score || 0)) : null
+
+        if (latest) {
+          evaluatedCount += 1
+          scoreSum += bestScore
+          if (bestScore >= 80) readyForPortfolioCount += 1
+          else needsIterationCount += 1
+        }
+
+        deliveryItems.push({
+          modulo: mod,
+          nivel,
+          estado: ms?.estado || 'pendiente',
+          url: reto?.url || '',
+          notas: reto?.notas || '',
+          completed: Boolean(reto?.completed),
+          iterations,
+          latest,
+          bestScore,
+          isPromoted: promotedSet.has(mod.id),
+          sortDate: latest?.createdAt || progress.updatedAt || '',
+        })
+      }
+    }
+
+    deliveryItems.sort((a, b) => (b.sortDate || '').localeCompare(a.sortDate || ''))
 
     return {
       global: {
@@ -743,6 +1005,16 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
       portfolio: {
         published: portfolioPublished,
         total: curriculumData.niveles.length,
+        promotedCount: (progress.portfolioExtras || []).length,
+      },
+      deliveries: {
+        items: deliveryItems,
+        totalWithWork: deliveryItems.length,
+        evaluatedCount,
+        totalAttempts,
+        avgScore: evaluatedCount > 0 ? Math.round(scoreSum / evaluatedCount) : null,
+        readyForPortfolioCount,
+        needsIterationCount,
       },
     }
   }, [progress])
@@ -760,6 +1032,10 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
     resetModuleQuiz,
     toggleRetoCriterio,
     updateReto,
+    recordEvaluationIteration,
+    applySuggestedEvaluation,
+    promoteToPortfolio,
+    removePromotedPortfolioItem,
     setRapNivelReal,
     setPortfolioUrl,
     setSelectedLineaId,

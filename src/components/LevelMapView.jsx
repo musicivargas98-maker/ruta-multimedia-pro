@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { ORIGIN_CONFIG, MODULE_STATUS_CONFIG } from '../utils/styles'
-import { getModuleContent } from '../data/lessonsIndex'
+import { hasAuthoredContent } from '../data/learning/index'
 
 const ORIGIN_OPTIONS = [
   { value: 'ALL', label: 'Todos' },
@@ -443,8 +443,13 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
                         ? Object.values(modState.subtemas_completados).filter(Boolean).length
                         : 0
                       const hasFeynman = (modState?.nota_feynman || '').trim().length > 0
-                      const hasInteractiveLessons = Boolean(getModuleContent(mod.id))
+                      const hasInteractiveLessons = hasAuthoredContent(mod.id)
                       const quizPassed = Boolean(modState?.quiz?.passed)
+                      const iterations = modState?.reto?.iterations || []
+                      const bestGemini =
+                        iterations.length > 0
+                          ? Math.max(...iterations.map((it) => it.score || 0))
+                          : null
 
                       return (
                         <button
@@ -479,10 +484,18 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
                               )}
                               {quizPassed && (
                                 <span
-                                  data-tooltip={`Quiz aprobado (${modState.quiz.bestScore}%)`}
+                                  data-tooltip={`Teoría validada (${modState.quiz.bestScore}%)`}
                                   className="rounded border border-emerald-400/25 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300"
                                 >
                                   Quiz ✓
+                                </span>
+                              )}
+                              {bestGemini !== null && (
+                                <span
+                                  data-tooltip={`Mejor puntaje Gemini: ${bestGemini}/100 (${iterations.length} intento${iterations.length > 1 ? 's' : ''})`}
+                                  className="rounded border border-indigo-400/30 bg-indigo-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-200"
+                                >
+                                  IA {bestGemini}/100
                                 </span>
                               )}
                             </div>

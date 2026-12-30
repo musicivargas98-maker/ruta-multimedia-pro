@@ -7,6 +7,7 @@ import { TooltipLayer } from './components/TooltipLayer'
 import { DashboardHeader } from './components/DashboardHeader'
 import { LevelMapView } from './components/LevelMapView'
 import { ModuleWorkspace } from './components/ModuleWorkspace'
+import { SubmissionsView } from './components/SubmissionsView'
 import { SenaBaseView } from './components/SenaBaseView'
 import { PortfolioView } from './components/PortfolioView'
 import { ElectivesView } from './components/ElectivesView'
@@ -133,6 +134,10 @@ export default function App() {
     resetModuleQuiz,
     toggleRetoCriterio,
     updateReto,
+    recordEvaluationIteration,
+    applySuggestedEvaluation,
+    promoteToPortfolio,
+    removePromotedPortfolioItem,
     setRapNivelReal,
     setPortfolioUrl,
     setSelectedLineaId,
@@ -151,11 +156,11 @@ export default function App() {
         setSearchOpen((prev) => !prev)
         return
       }
-      if (e.key === 'Escape' && !e.defaultPrevented && mobileSidebarOpen && !searchOpen && !resetOpen) {
+      if (e.key === 'Escape' && !e.defaultPrevented && mobileSidebarOpen && !searchOpen && !selectedModule && !resetOpen) {
         setMobileSidebarOpen(false)
         return
       }
-      if (e.key === '/' && !searchOpen && !resetOpen) {
+      if (e.key === '/' && !searchOpen && !selectedModule && !resetOpen) {
         const tag = document.activeElement?.tagName?.toLowerCase()
         if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
           e.preventDefault()
@@ -221,6 +226,15 @@ export default function App() {
     setResetOpen(true)
   }, [])
 
+  const handleContinueStudy = useCallback(() => {
+    const next = stats.nextRecommended
+    if (next) {
+      setSelectedModule({ modulo: next.modulo, nivel: next.nivel })
+    } else {
+      handleSelectTab('mapa')
+    }
+  }, [stats.nextRecommended, handleSelectTab])
+
   const handleJumpToSenaRap = useCallback((rapId) => {
     setSelectedModule(null)
     setActiveTab('sena')
@@ -253,84 +267,69 @@ export default function App() {
       >
       <TopBar
         activeTab={activeTab}
-        selectedModule={selectedModule}
-        onExitModule={handleBackToRoute}
         isDesktop={isDesktop}
         sidebarCollapsed={sidebarCollapsed}
         mobileSidebarOpen={mobileSidebarOpen}
         onToggleSidebar={toggleSidebar}
         onOpenSearch={() => setSearchOpen(true)}
+        nextRecommended={stats.nextRecommended}
+        onContinueStudy={handleContinueStudy}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-6 pb-24 md:pb-10 space-y-6">
-        {selectedModule ? (
-          <ModuleWorkspace
-            selection={selectedModule}
-            curriculum={curriculum}
+        <DashboardHeader
+          stats={stats}
+          onOpenRecommended={setSelectedModule}
+          onJumpToLevel={handleJumpToLevel}
+        />
+
+        {activeTab === 'mapa' && (
+          <LevelMapView
+            niveles={curriculum.niveles}
             progress={progress}
-            senaCompetencias={sena.competencias}
-            onBackToRoute={handleBackToRoute}
-            onNavigateModule={setSelectedModule}
-            onOpenSenaTab={() => handleSelectTab('sena')}
-            onSetEstado={setModuleEstado}
-            onSetFeynman={setModuleFeynman}
-            onToggleSubtema={toggleSubtema}
-            onSetQuizAnswer={setQuizAnswer}
-            onSubmitQuiz={submitModuleQuiz}
-            onResetQuiz={resetModuleQuiz}
-            onToggleRetoCriterio={toggleRetoCriterio}
-            onUpdateReto={updateReto}
-            onLinkRetoToPortfolio={handleSavePortfolioUrl}
-            onSetRapNivelReal={setRapNivelReal}
+            onSelectModule={setSelectedModule}
+            focusRequest={focusLevelReq}
+            onFocusHandled={handleFocusHandled}
+          />
+        )}
+
+        {activeTab === 'entregas' && (
+          <SubmissionsView
+            stats={stats}
+            onOpenModuleLab={setSelectedModule}
+            onPromoteToPortfolio={promoteToPortfolio}
             onNotify={showToast}
           />
-        ) : (
-          <>
-            <DashboardHeader
-              stats={stats}
-              onOpenRecommended={setSelectedModule}
-              onJumpToLevel={handleJumpToLevel}
-            />
+        )}
 
-            {activeTab === 'mapa' && (
-              <LevelMapView
-                niveles={curriculum.niveles}
-                progress={progress}
-                onSelectModule={setSelectedModule}
-                focusRequest={focusLevelReq}
-                onFocusHandled={handleFocusHandled}
-              />
-            )}
+        {activeTab === 'sena' && (
+          <SenaBaseView
+            sena={sena}
+            curriculum={curriculum}
+            progress={progress}
+            onSetRapNivelReal={setRapNivelReal}
+            onOpenModuleByCode={setSelectedModule}
+            initialSearch={senaJumpSearch}
+          />
+        )}
 
-            {activeTab === 'sena' && (
-              <SenaBaseView
-                sena={sena}
-                curriculum={curriculum}
-                progress={progress}
-                onSetRapNivelReal={setRapNivelReal}
-                onOpenModuleByCode={setSelectedModule}
-                initialSearch={senaJumpSearch}
-              />
-            )}
+        {activeTab === 'portafolio' && (
+          <PortfolioView
+            niveles={curriculum.niveles}
+            progress={progress}
+            stats={stats}
+            onSavePortfolioUrl={handleSavePortfolioUrl}
+            onRemovePromotedItem={removePromotedPortfolioItem}
+          />
+        )}
 
-            {activeTab === 'portafolio' && (
-              <PortfolioView
-                niveles={curriculum.niveles}
-                progress={progress}
-                stats={stats}
-                onSavePortfolioUrl={handleSavePortfolioUrl}
-              />
-            )}
-
-            {activeTab === 'electivos' && (
-              <ElectivesView
-                curriculum={curriculum}
-                progress={progress}
-                onSelectLinea={setSelectedLineaId}
-                onToggleElectivo={toggleElectivo}
-              />
-            )}
-          </>
+        {activeTab === 'electivos' && (
+          <ElectivesView
+            curriculum={curriculum}
+            progress={progress}
+            onSelectLinea={setSelectedLineaId}
+            onToggleElectivo={toggleElectivo}
+          />
         )}
       </main>
 
@@ -370,6 +369,29 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <ModuleWorkspace
+        selection={selectedModule}
+        curriculum={curriculum}
+        progress={progress}
+        senaCompetencias={sena.competencias}
+        onClose={() => setSelectedModule(null)}
+        onNavigateModule={setSelectedModule}
+        onOpenSenaTab={() => handleSelectTab('sena')}
+        onSetEstado={setModuleEstado}
+        onSetFeynman={setModuleFeynman}
+        onToggleSubtema={toggleSubtema}
+        onSetQuizAnswer={setQuizAnswer}
+        onSubmitQuiz={submitModuleQuiz}
+        onResetQuiz={resetModuleQuiz}
+        onToggleRetoCriterio={toggleRetoCriterio}
+        onUpdateReto={updateReto}
+        onRecordIteration={recordEvaluationIteration}
+        onApplySuggested={applySuggestedEvaluation}
+        onPromoteToPortfolio={promoteToPortfolio}
+        onSetRapNivelReal={setRapNivelReal}
+        onNotify={showToast}
+      />
 
       <QuickSearchModal
         open={searchOpen}

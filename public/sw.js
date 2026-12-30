@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruta-multimedia-v3'
+const CACHE_NAME = 'ruta-multimedia-v4'
 const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg']
 
 self.addEventListener('install', (event) => {
@@ -18,9 +18,12 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('fetch', (event) => {
+  // Never intercept non-GET requests (e.g. POST /api/evaluate)
   if (event.request.method !== 'GET') return
   const url = new URL(event.request.url)
   if (url.origin !== self.location.origin) return
+  // Network-only for all API routes
+  if (url.pathname.startsWith('/api/')) return
 
   event.respondWith(
     fetch(event.request)
