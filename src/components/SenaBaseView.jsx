@@ -332,7 +332,7 @@ export function SenaBaseView({
                           type="button"
                           onClick={() => onOpenModuleByCode(match)}
                           className="inline-flex items-center gap-0.5 rounded border border-indigo-400/25 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 cursor-pointer"
-                          title={`Abrir ficha: ${match.modulo.nombre}`}
+                          data-tooltip={`Abrir ficha: ${match.modulo.nombre}`}
                         >
                           {code}
                           <ArrowUpRight className="h-2.5 w-2.5" />
@@ -343,7 +343,7 @@ export function SenaBaseView({
                       <span
                         key={code}
                         className="rounded border border-white/10 bg-zinc-900/60 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500"
-                        title="Curso electivo / catálogo UNAD"
+                        data-tooltip="Curso electivo / catálogo UNAD"
                       >
                         {code}
                       </span>

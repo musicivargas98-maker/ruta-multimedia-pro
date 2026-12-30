@@ -50,7 +50,7 @@ export function ResetConfirmModal({ open, onClose, onConfirm }) {
         <p className="text-xs leading-relaxed text-zinc-400">
           Se reiniciarán los estados de los 51 módulos, checklists de subtemas, notas Feynman,
           autoevaluaciones SENA, enlaces de portafolio y electivos seleccionados. Si deseas
-          conservar una copia, usa primero <strong className="text-zinc-200">Exportar JSON</strong>.
+          conservar una copia, usa primero <strong className="text-zinc-200">Exportar respaldo</strong>.
         </p>
 
         <div className="flex items-center justify-end gap-2 pt-1">

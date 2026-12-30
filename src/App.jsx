@@ -1,7 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { CheckCircle2, AlertCircle, Sparkles } from 'lucide-react'
 import { useRouteProgress } from './hooks/useRouteProgress'
-import { TopBar } from './components/TopBar'
+import { TopBar, MobileBottomNav } from './components/TopBar'
+import { Sidebar } from './components/Sidebar'
+import { TooltipLayer } from './components/TooltipLayer'
 import { DashboardHeader } from './components/DashboardHeader'
 import { LevelMapView } from './components/LevelMapView'
 import { ModuleDrawer } from './components/ModuleDrawer'
@@ -10,6 +12,44 @@ import { PortfolioView } from './components/PortfolioView'
 import { ElectivesView } from './components/ElectivesView'
 import { QuickSearchModal } from './components/QuickSearchModal'
 import { ResetConfirmModal } from './components/ResetConfirmModal'
+
+// UI preferences (kept separate from the progress data key)
+const THEME_KEY = 'ruta_multimedia_theme'
+const SIDEBAR_KEY = 'ruta_multimedia_sidebar_collapsed'
+const THEME_COLORS = { dark: '#09090b', light: '#f5f5f7' }
+const DESKTOP_QUERY = '(min-width: 1024px)'
+
+function readPref(key, fallback) {
+  try {
+    const v = window.localStorage.getItem(key)
+    return v === null ? fallback : v
+  } catch {
+    return fallback
+  }
+}
+
+function writePref(key, value) {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query).matches : true
+  )
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const mql = window.matchMedia(query)
+    const onChange = () => setMatches(mql.matches)
+    onChange()
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [query])
+  return matches
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('mapa')
@@ -20,6 +60,48 @@ export default function App() {
   const [senaJumpSearch, setSenaJumpSearch] = useState(null)
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
+
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readPref(SIDEBAR_KEY, '0') === '1')
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [theme, setTheme] = useState(() => (readPref(THEME_KEY, 'dark') === 'light' ? 'light' : 'dark'))
+
+  // Apply theme: html class, native color-scheme and PWA/browser theme-color
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark', theme === 'dark')
+    root.classList.toggle('light', theme === 'light')
+    root.style.colorScheme = theme
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', THEME_COLORS[theme])
+    writePref(THEME_KEY, theme)
+  }, [theme])
+
+  useEffect(() => {
+    writePref(SIDEBAR_KEY, sidebarCollapsed ? '1' : '0')
+  }, [sidebarCollapsed])
+
+  // Close the mobile drawer when switching to desktop layout
+  useEffect(() => {
+    if (isDesktop) setMobileSidebarOpen(false)
+  }, [isDesktop])
+
+  // Lock page scroll while the mobile drawer is open
+  useEffect(() => {
+    if (!mobileSidebarOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [mobileSidebarOpen])
+
+  const toggleSidebar = useCallback(() => {
+    if (isDesktop) setSidebarCollapsed((c) => !c)
+    else setMobileSidebarOpen((o) => !o)
+  }, [isDesktop])
+
+  const closeMobileSidebar = useCallback(() => setMobileSidebarOpen(false), [])
 
   const showToast = useCallback((result) => {
     setToast(result)
@@ -55,12 +137,17 @@ export default function App() {
     importProgress,
   } = useRouteProgress({ onLevelCompleted: handleLevelCompleted })
 
-  // Keyboard shortcuts: Ctrl+K / Cmd+K or '/' to open Quick Search
+  // Keyboard shortcuts: Ctrl+K / Cmd+K or '/' to open Quick Search; Escape closes the mobile drawer
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
+        setMobileSidebarOpen(false)
         setSearchOpen((prev) => !prev)
+        return
+      }
+      if (e.key === 'Escape' && !e.defaultPrevented && mobileSidebarOpen && !searchOpen && !selectedModule && !resetOpen) {
+        setMobileSidebarOpen(false)
         return
       }
       if (e.key === '/' && !searchOpen && !selectedModule && !resetOpen) {
@@ -73,7 +160,7 @@ export default function App() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [searchOpen, selectedModule, resetOpen])
+  }, [searchOpen, selectedModule, resetOpen, mobileSidebarOpen])
 
   const handleExport = useCallback(() => {
     showToast(exportProgress())
@@ -105,8 +192,30 @@ export default function App() {
 
   const handleJumpToLevel = useCallback((levelId) => {
     setActiveTab('mapa')
+    setMobileSidebarOpen(false)
     setFocusLevelReq({ levelId, ts: Date.now() })
   }, [])
+
+  const handleFocusHandled = useCallback(() => setFocusLevelReq(null), [])
+
+  const handleSelectTab = useCallback((tabId) => {
+    setActiveTab(tabId)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
+  const handleRequestReset = useCallback(() => {
+    setMobileSidebarOpen(false)
+    setResetOpen(true)
+  }, [])
+
+  const handleContinue = useCallback(() => {
+    const next = stats.nextRecommended
+    if (next) {
+      setSelectedModule({ modulo: next.modulo, nivel: next.nivel })
+    } else {
+      handleSelectTab('mapa')
+    }
+  }, [stats.nextRecommended, handleSelectTab])
 
   const handleJumpToSenaRap = useCallback((rapId) => {
     setActiveTab('sena')
@@ -114,15 +223,38 @@ export default function App() {
   }, [])
 
   return (
-    <div className="min-h-screen text-zinc-100 flex flex-col">
-      <TopBar
+    <div className="min-h-screen text-zinc-100">
+      <Sidebar
         metadata={curriculum.metadata}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onOpenSearch={() => setSearchOpen(true)}
+        onSelectTab={handleSelectTab}
+        levels={stats.levels}
+        onJumpToLevel={handleJumpToLevel}
+        compact={isDesktop && sidebarCollapsed}
+        isDesktop={isDesktop}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={closeMobileSidebar}
+        theme={theme}
+        onSetTheme={setTheme}
         onExport={handleExport}
         onImport={handleImport}
-        onRequestReset={() => setResetOpen(true)}
+        onRequestReset={handleRequestReset}
+      />
+
+      <div
+        className={`flex min-h-screen flex-col transition-[padding] duration-200 ease-out ${
+          sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+        }`}
+      >
+      <TopBar
+        activeTab={activeTab}
+        isDesktop={isDesktop}
+        sidebarCollapsed={sidebarCollapsed}
+        mobileSidebarOpen={mobileSidebarOpen}
+        onToggleSidebar={toggleSidebar}
+        onOpenSearch={() => setSearchOpen(true)}
+        nextRecommended={stats.nextRecommended}
+        onContinue={handleContinue}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-6 pb-24 md:pb-10 space-y-6">
@@ -138,6 +270,7 @@ export default function App() {
             progress={progress}
             onSelectModule={setSelectedModule}
             focusRequest={focusLevelReq}
+            onFocusHandled={handleFocusHandled}
           />
         )}
 
@@ -174,6 +307,11 @@ export default function App() {
       <footer className="hidden md:block border-t border-white/[0.06] px-4 py-5 text-center text-[11px] text-zinc-500">
         {curriculum.metadata.universidad} · {curriculum.metadata.programa} · {curriculum.metadata.resolucion} · PWA offline-ready con persistencia en navegador
       </footer>
+      </div>
+
+      <MobileBottomNav activeTab={activeTab} onSelectTab={handleSelectTab} />
+
+      <TooltipLayer />
 
       {/* Floating Toast Notification */}
       {toast && (

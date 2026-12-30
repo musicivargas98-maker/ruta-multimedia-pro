@@ -79,12 +79,12 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
               <div
                 className="h-full bg-emerald-400 transition-all duration-500 ease-out"
                 style={{ width: `${domPct}%` }}
-                title={`Dominados: ${global.dominados}`}
+                data-tooltip={`Dominados: ${global.dominados}`}
               />
               <div
                 className="h-full bg-amber-400/85 transition-all duration-500 ease-out"
                 style={{ width: `${refPct}%` }}
-                title={`Reforzando: ${global.reforzando}`}
+                data-tooltip={`Reforzando: ${global.reforzando}`}
               />
             </div>
 
@@ -165,17 +165,17 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
               <div
                 className="h-full bg-emerald-400 transition-all duration-500 ease-out"
                 style={{ width: `${practDomPct}%` }}
-                title={`Dominado: ${senaPractica.dominado}`}
+                data-tooltip={`Dominado: ${senaPractica.dominado}`}
               />
               <div
                 className="h-full bg-amber-400/85 transition-all duration-500 ease-out"
                 style={{ width: `${practIntPct}%` }}
-                title={`Intermedio: ${senaPractica.intermedio}`}
+                data-tooltip={`Intermedio: ${senaPractica.intermedio}`}
               />
               <div
                 className="h-full bg-rose-400/80 transition-all duration-500 ease-out"
                 style={{ width: `${practRefPct}%` }}
-                title={`Por reforzar: ${senaPractica.porReforzar}`}
+                data-tooltip={`Por reforzar: ${senaPractica.porReforzar}`}
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400 tabular-nums">
@@ -262,7 +262,7 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
             Niveles 0 → 4
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
           {levels.map((lvl) => {
             const domW = lvl.total > 0 ? (lvl.dominados / lvl.total) * 100 : 0
             const refW = lvl.total > 0 ? (lvl.reforzando / lvl.total) * 100 : 0
@@ -273,8 +273,9 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
                 key={lvl.id}
                 type="button"
                 onClick={() => onJumpToLevel(lvl.id)}
-                className="group rounded-xl border border-white/10 bg-zinc-950/70 p-2.5 text-left transition hover:border-indigo-400/35 hover:bg-zinc-900/90 cursor-pointer"
-                title={`Saltar a ${lvl.nombre}`}
+                className="group flex flex-col rounded-xl border border-white/10 bg-zinc-950/70 p-2.5 text-left transition hover:border-indigo-400/35 hover:bg-zinc-900/90 cursor-pointer"
+                data-tooltip={`Saltar a ${lvl.nombre}`}
+                aria-label={`Saltar a ${lvl.nombre} (${lvl.percent}% dominado)`}
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-200">
@@ -285,10 +286,11 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
                     {lvl.percent}%
                   </span>
                 </div>
-                <p className="mt-1 truncate text-[11px] text-zinc-400 group-hover:text-zinc-200">
+                <p className="mt-1 line-clamp-2 min-h-[2.75em] text-[11px] leading-snug text-zinc-400 group-hover:text-zinc-200">
                   {lvl.shortName}
                 </p>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800 flex">
+                <div className="mt-auto pt-2">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800 flex">
                   <div
                     className="h-full bg-emerald-400 transition-all duration-500"
                     style={{ width: `${domW}%` }}
@@ -301,6 +303,7 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
                 <p className="mt-1 font-mono text-[10px] text-zinc-500 tabular-nums">
                   {lvl.dominados}/{lvl.total} dom.
                 </p>
+                </div>
               </button>
             )
           })}

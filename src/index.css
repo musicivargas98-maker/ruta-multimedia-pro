@@ -5,22 +5,123 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* ------------------------------------------------------------------
+   Theme tokens
+   The UI is written with zinc/white utilities. Each theme remaps those
+   palette variables so every component follows the active theme.
+   ------------------------------------------------------------------ */
+
+/* Dark (default): soften pure whites for long reading sessions (WCAG AA+). */
+:root,
+html.dark {
+  color-scheme: dark;
+  --color-white: #ececef;
+  --color-zinc-50: #efeff2;
+  --color-zinc-100: #e7e7ea;
+  --color-zinc-200: #dcdce1;
+
+  --app-bg: #09090b;
+  --app-fg: #e7e7ea;
+  --app-glow-a: rgba(99, 102, 241, 0.08);
+  --app-glow-b: rgba(16, 185, 129, 0.05);
+  --app-scroll-track: #09090b;
+  --app-scroll-thumb: #27272a;
+  --app-scroll-thumb-hover: #3f3f46;
+  --app-tooltip-bg: #18181b;
+  --app-tooltip-fg: #e4e4e7;
+  --app-tooltip-border: rgba(255, 255, 255, 0.12);
+  --app-tooltip-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* Light: invert the neutral scale and darken accent text shades. */
+html.light {
+  color-scheme: light;
+  --color-white: #18181b;
+  --color-black: #000000;
+
+  --color-zinc-50: #09090b;
+  --color-zinc-100: #18181b;
+  --color-zinc-200: #27272a;
+  --color-zinc-300: #3f3f46;
+  --color-zinc-400: #52525b;
+  --color-zinc-500: #63636e;
+  --color-zinc-600: #a1a1aa;
+  --color-zinc-700: #d4d4d8;
+  --color-zinc-800: #e6e6eb;
+  --color-zinc-900: #ffffff;
+  --color-zinc-950: #f5f5f7;
+
+  --color-indigo-100: #312e81;
+  --color-indigo-200: #3730a3;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4f46e5;
+  --color-indigo-900: #e0e7ff;
+  --color-indigo-950: #eef2ff;
+
+  --color-emerald-100: #064e3b;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-emerald-900: #d1fae5;
+  --color-emerald-950: #ecfdf5;
+
+  --color-amber-100: #78350f;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-amber-400: #d97706;
+  --color-amber-900: #fef3c7;
+  --color-amber-950: #fffbeb;
+
+  --color-rose-100: #881337;
+  --color-rose-200: #9f1239;
+  --color-rose-300: #be123c;
+  --color-rose-400: #e11d48;
+  --color-rose-900: #ffe4e6;
+  --color-rose-950: #fff1f2;
+
+  --color-cyan-100: #164e63;
+  --color-cyan-200: #155e75;
+  --color-cyan-300: #0e7490;
+  --color-cyan-400: #0891b2;
+  --color-cyan-900: #cffafe;
+  --color-cyan-950: #ecfeff;
+
+  --color-violet-100: #4c1d95;
+  --color-violet-200: #5b21b6;
+  --color-violet-300: #6d28d9;
+  --color-violet-400: #7c3aed;
+  --color-violet-900: #ede9fe;
+  --color-violet-950: #f5f3ff;
+
+  --app-bg: #f5f5f7;
+  --app-fg: #18181b;
+  --app-glow-a: rgba(99, 102, 241, 0.07);
+  --app-glow-b: rgba(16, 185, 129, 0.05);
+  --app-scroll-track: #ececf0;
+  --app-scroll-thumb: #c4c4cc;
+  --app-scroll-thumb-hover: #a1a1aa;
+  --app-tooltip-bg: #ffffff;
+  --app-tooltip-fg: #27272a;
+  --app-tooltip-border: rgba(0, 0, 0, 0.12);
+  --app-tooltip-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.25);
+}
+
 @layer base {
   html {
-    color-scheme: dark;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: var(--app-bg);
+    color: var(--app-fg);
     overflow-x: clip;
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(99, 102, 241, 0.08), transparent 70%),
-      radial-gradient(ellipse 55% 35% at 95% 15%, rgba(16, 185, 129, 0.05), transparent 65%);
+      radial-gradient(ellipse 80% 45% at 50% -10%, var(--app-glow-a), transparent 70%),
+      radial-gradient(ellipse 55% 35% at 95% 15%, var(--app-glow-b), transparent 65%);
     background-attachment: fixed;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   button:focus-visible,
@@ -32,23 +133,67 @@
     outline-offset: 2px;
   }
 
+  * {
+    scrollbar-color: var(--app-scroll-thumb) transparent;
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: var(--app-scroll-track);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #27272a;
+    background: var(--app-scroll-thumb);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #3f3f46;
+    background: var(--app-scroll-thumb-hover);
   }
+}
+
+/* Hidden scrollbar for horizontally scrollable chip rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Custom tooltip (replaces native title attributes)
+   Positioned by <TooltipLayer />, styled here to follow the theme.
+   ------------------------------------------------------------------ */
+.app-tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--app-tooltip-border);
+  background: var(--app-tooltip-bg);
+  color: var(--app-tooltip-fg);
+  box-shadow: var(--app-tooltip-shadow);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.app-tooltip[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @keyframes checkPop {
@@ -110,4 +255,16 @@
 
 .animate-toast-in {
   animation: toastIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruta-multimedia-v1'
+const CACHE_NAME = 'ruta-multimedia-v2'
 const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg']
 
 self.addEventListener('install', (event) => {

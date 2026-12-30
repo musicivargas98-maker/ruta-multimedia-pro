@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import {
   Search,
   X,
@@ -7,7 +7,6 @@ import {
   FileText,
   CheckSquare,
   Link2,
-  ChevronsUpDown,
   Check,
   Briefcase,
 } from 'lucide-react'
@@ -26,7 +25,7 @@ const STATUS_OPTIONS = [
   { value: 'dominado', label: 'Dominado' },
 ]
 
-export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }) {
+export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, onFocusHandled }) {
   const [originFilter, setOriginFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
@@ -38,15 +37,42 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
     return initial
   })
 
+  const [isStuck, setIsStuck] = useState(false)
+  const sentinelRef = useRef(null)
+
+  // Detect when the filter toolbar is pinned under the header (adds a subtle shadow)
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsStuck(!entry.isIntersecting),
+      { rootMargin: '-57px 0px 0px 0px', threshold: 0 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   useEffect(() => {
     if (!focusRequest) return
     const { levelId } = focusRequest
     setOpenLevels((prev) => ({ ...prev, [levelId]: true }))
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`nivel-card-${levelId}`)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-  }, [focusRequest])
+    const scrollToLevel = (retry) => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`nivel-card-${levelId}`)
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } else if (retry) {
+          // Level hidden by active filters: clear them and try again
+          setOriginFilter('ALL')
+          setStatusFilter('ALL')
+          setSearchQuery('')
+          scrollToLevel(false)
+        }
+      })
+    }
+    scrollToLevel(true)
+    onFocusHandled?.()
+  }, [focusRequest, onFocusHandled])
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
   const hasActiveFilters =
@@ -99,16 +125,44 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
   }, [niveles, progress.modules, originFilter, statusFilter, normalizedQuery])
 
   const totalMatches = filteredNiveles.reduce((acc, n) => acc + n.filteredModulos.length, 0)
-  const allOpen = niveles.every((n) => openLevels[n.id])
+  const totalModules = filteredNiveles.reduce((acc, n) => acc + n.totalCount, 0)
+  const visibleLevels = filteredNiveles.filter(
+    (n) => !hasActiveFilters || n.filteredModulos.length > 0
+  )
+
+  // When filters change, auto-expand the levels that contain matches
+  const matchSignature = hasActiveFilters
+    ? filteredNiveles.map((n) => `${n.id}:${n.filteredModulos.length}`).join('|')
+    : ''
+  useEffect(() => {
+    if (!matchSignature) return
+    setOpenLevels((prev) => {
+      const next = { ...prev }
+      for (const part of matchSignature.split('|')) {
+        const [id, count] = part.split(':')
+        if (Number(count) > 0) next[id] = true
+      }
+      return next
+    })
+  }, [matchSignature])
+
+  const allOpen = visibleLevels.length > 0 && visibleLevels.every((n) => openLevels[n.id])
+  const visibleModulesCount = visibleLevels.reduce(
+    (acc, n) => acc + (openLevels[n.id] ? n.filteredModulos.length : 0),
+    0
+  )
 
   const toggleLevel = (id) => {
     setOpenLevels((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
   const toggleAllLevels = () => {
-    const next = {}
-    for (const n of niveles) next[n.id] = !allOpen
-    setOpenLevels(next)
+    const target = !allOpen
+    setOpenLevels((prev) => {
+      const next = { ...prev }
+      for (const n of visibleLevels) next[n.id] = target
+      return next
+    })
   }
 
   const clearFilters = () => {
@@ -119,91 +173,143 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
 
   return (
     <div className="space-y-4">
-      {/* Filters & Search Toolbar */}
-      <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-3.5 backdrop-blur-sm space-y-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filtrar cursos, códigos, subtemas o SENA-C01..."
-              aria-label="Filtrar módulos de la ruta"
-              className="w-full rounded-xl border border-white/10 bg-zinc-950/90 py-2 pl-9 pr-8 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-indigo-400/50"
-            />
-            {searchQuery && (
+      {/* Sentinel used to detect when the toolbar becomes sticky */}
+      <div ref={sentinelRef} aria-hidden="true" className="h-px -mb-4" />
+
+      {/* Filters & Search Toolbar (sticky flush under the 56px header) */}
+      <div
+        className={`sticky top-14 z-20 -mx-3 px-3 py-2 transition-[background-color,box-shadow,border-color] duration-200 sm:-mx-6 sm:px-6 ${
+          isStuck
+            ? 'border-b border-white/10 bg-zinc-950/95 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.75)] backdrop-blur-xl'
+            : 'border-b border-transparent bg-transparent'
+        }`}
+      >
+        <div
+          className={`rounded-2xl border p-2.5 transition-colors duration-200 sm:p-3 ${
+            isStuck
+              ? 'border-white/10 bg-zinc-900/90'
+              : 'border-white/10 bg-zinc-900/70 backdrop-blur-sm'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Search */}
+            <div className="relative min-w-0 flex-1 basis-[180px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && searchQuery) {
+                    e.stopPropagation()
+                    setSearchQuery('')
+                  }
+                }}
+                placeholder="Filtrar cursos, códigos, subtemas o SENA-C01..."
+                aria-label="Filtrar módulos de la ruta"
+                className="h-9 w-full rounded-xl border border-white/10 bg-zinc-950/90 pl-9 pr-8 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-indigo-400/50"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  aria-label="Limpiar texto del filtro"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Segmented filters (wrap cleanly on mobile so no option is clipped) */}
+            <div className="order-last flex w-full flex-wrap items-center gap-2 xl:order-none xl:w-auto">
+              <div
+                role="group"
+                aria-label="Filtrar por origen"
+                className="inline-flex shrink-0 items-center rounded-xl border border-white/10 bg-zinc-950/90 p-0.5"
+              >
+                {ORIGIN_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setOriginFilter(opt.value)}
+                    aria-pressed={originFilter === opt.value}
+                    className={`whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition cursor-pointer sm:px-2.5 sm:text-xs ${
+                      originFilter === opt.value
+                        ? 'bg-zinc-800 text-zinc-100 shadow-xs'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Filtrar por estado"
+                className="inline-flex max-w-full flex-wrap items-center rounded-xl border border-white/10 bg-zinc-950/90 p-0.5"
+              >
+                {STATUS_OPTIONS.map((opt) => {
+                  const dot = opt.value !== 'ALL' ? MODULE_STATUS_CONFIG[opt.value]?.dot : null
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setStatusFilter(opt.value)}
+                      aria-pressed={statusFilter === opt.value}
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition cursor-pointer sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+                        statusFilter === opt.value
+                          ? 'bg-zinc-800 text-zinc-100 shadow-xs'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}
+                      {opt.label}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/10 hover:text-indigo-200 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+
+            {/* Counter + expand/collapse */}
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <span
+                aria-live="polite"
+                data-tooltip={`${totalMatches} de ${totalModules} módulos coinciden · ${visibleModulesCount} desplegados`}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-zinc-950/90 px-2.5 font-mono text-[11px] text-zinc-400 tabular-nums"
+              >
+                <strong className="font-semibold text-zinc-100">{totalMatches}</strong>
+                <span>/{totalModules}</span>
+                <span className="hidden font-sans sm:inline">&nbsp;módulos</span>
+              </span>
+
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
-                aria-label="Limpiar filtro"
+                onClick={toggleAllLevels}
+                disabled={visibleLevels.length === 0}
+                aria-label={allOpen ? 'Colapsar todos los niveles' : 'Expandir todos los niveles'}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950/90 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-indigo-400/40 hover:text-zinc-100 disabled:opacity-50 cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" />
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-300 ease-out ${allOpen ? 'rotate-180' : ''}`}
+                />
+                <span className="hidden sm:inline">{allOpen ? 'Colapsar todo' : 'Expandir todo'}</span>
               </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-xl border border-white/10 bg-zinc-950/90 p-0.5">
-              {ORIGIN_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setOriginFilter(opt.value)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    originFilter === opt.value
-                      ? 'bg-zinc-800 text-zinc-100'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
             </div>
-
-            <div className="inline-flex flex-wrap items-center rounded-xl border border-white/10 bg-zinc-950/90 p-0.5">
-              {STATUS_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setStatusFilter(opt.value)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                    statusFilter === opt.value
-                      ? 'bg-zinc-800 text-zinc-100'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleAllLevels}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950/90 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:border-white/20 hover:text-zinc-200 cursor-pointer"
-            >
-              <ChevronsUpDown className="h-3.5 w-3.5" />
-              <span>{allOpen ? 'Contraer' : 'Desplegar'}</span>
-            </button>
           </div>
         </div>
-
-        {hasActiveFilters && (
-          <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-xs text-zinc-400">
-            <span>
-              Mostrando <strong className="font-mono text-zinc-100">{totalMatches}</strong> módulos
-            </span>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200 cursor-pointer"
-            >
-              Limpiar filtros
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Visual Timeline connecting Levels 0 -> 4 */}
@@ -215,9 +321,7 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
         />
 
         {filteredNiveles.map((nivel) => {
-          const isOpen = hasActiveFilters
-            ? nivel.filteredModulos.length > 0
-            : Boolean(openLevels[nivel.id])
+          const isOpen = Boolean(openLevels[nivel.id]) && nivel.filteredModulos.length > 0
           const domPct = nivel.totalCount > 0 ? (nivel.dominadosCount / nivel.totalCount) * 100 : 0
           const refPct = nivel.totalCount > 0 ? (nivel.reforzandoCount / nivel.totalCount) * 100 : 0
           const isInProgress = !nivel.isComplete && (nivel.dominadosCount > 0 || nivel.reforzandoCount > 0)
@@ -227,7 +331,7 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
           }
 
           return (
-            <div key={nivel.id} id={`nivel-card-${nivel.id}`} className="relative scroll-mt-20">
+            <div key={nivel.id} id={`nivel-card-${nivel.id}`} className="relative scroll-mt-48 xl:scroll-mt-36">
               {/* Timeline Node */}
               <div
                 aria-hidden="true"
@@ -247,6 +351,7 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
                 <button
                   type="button"
                   onClick={() => toggleLevel(nivel.id)}
+                  aria-expanded={isOpen}
                   className="flex w-full flex-col gap-3 p-4 text-left transition hover:bg-white/[0.02] cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -361,7 +466,7 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
                               )}
                             </div>
 
-                            <p className="text-sm font-medium text-zinc-200 transition group-hover:text-white">
+                            <p className="text-sm font-medium text-zinc-200 transition group-hover:text-zinc-50">
                               {mod.nombre}
                             </p>
                           </div>
@@ -370,7 +475,7 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
                             {mod.sena_refs?.length > 0 && (
                               <span
                                 className="inline-flex items-center gap-1 rounded-md border border-emerald-400/20 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300"
-                                title={`Competencias SENA vinculadas: ${mod.sena_refs.join(', ')}`}
+                                data-tooltip={`Competencias SENA vinculadas: ${mod.sena_refs.join(', ')}`}
                               >
                                 <Link2 className="h-3 w-3" />
                                 {mod.sena_refs.join(', ')}
@@ -379,7 +484,7 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
 
                             <span
                               className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-zinc-900/70 px-2 py-0.5 font-mono text-[11px] text-zinc-400 tabular-nums"
-                              title="Subtemas completados"
+                              data-tooltip="Subtemas completados"
                             >
                               <CheckSquare className="h-3 w-3 text-zinc-500" />
                               {subDone}/{subTotal}
@@ -388,7 +493,8 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest }
                             {hasFeynman && (
                               <span
                                 className="inline-flex items-center gap-1 rounded-md border border-indigo-400/25 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] text-indigo-300"
-                                title="Nota Feynman guardada"
+                                data-tooltip="Nota Feynman guardada"
+                                aria-label="Nota Feynman guardada"
                               >
                                 <FileText className="h-3 w-3" />
                               </span>
