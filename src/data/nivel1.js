@@ -1,12 +1,10 @@
-// Contenido didáctico modular — Nivel 1: Producción Multimedia Comercial
-// Estructura lista para poblar por module.id (ej. 'UNAD-213019', 'EXTRA-03', etc.)
-//
-// Formato esperado por módulo:
-// {
-//   resumen: string,
-//   subtemas: [{ titulo, duracion, explicacion, porQueImporta, ejemploReal: { titulo, descripcion }, puntosClave: string[], recursos: [{ titulo, tipo, url }] }],
-//   quiz: [{ pregunta, opciones: string[4], correcta: 0..3, explicacionCorrecta, explicacionesOpciones: string[4] }],
-//   microReto: { titulo, tiempoEstimado, objetivo, entregable, pasos: string[], criteriosCalidad: string[] }
-// }
+// Contenido didáctico completo para Nivel 1: Producción Multimedia Comercial (11 módulos)
+import { NIVEL_1_BLOQUE_A } from './nivel1/bloqueA.js'
+import { NIVEL_1_BLOQUE_B } from './nivel1/bloqueB.js'
+import { NIVEL_1_BLOQUE_C } from './nivel1/bloqueC.js'
 
-export const NIVEL_1_CONTENT = {}
+export const NIVEL_1_CONTENT = {
+  ...NIVEL_1_BLOQUE_A,
+  ...NIVEL_1_BLOQUE_B,
+  ...NIVEL_1_BLOQUE_C,
+}
