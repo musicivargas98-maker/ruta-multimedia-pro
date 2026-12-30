@@ -1,4 +1,4 @@
-import { Search, Map, Award, Briefcase, Compass, Menu, PanelLeftClose, PanelLeftOpen, ChevronRight, Play } from 'lucide-react'
+import { Search, Map, Award, Briefcase, Compass, Menu, PanelLeftClose, PanelLeftOpen, ChevronRight } from 'lucide-react'
 
 export const NAV_TABS = [
   { id: 'mapa', label: 'Ruta', mobileLabel: 'Ruta', icon: Map },
@@ -9,13 +9,13 @@ export const NAV_TABS = [
 
 export function TopBar({
   activeTab,
+  selectedModule,
+  onExitModule,
   isDesktop,
   sidebarCollapsed,
   mobileSidebarOpen,
   onToggleSidebar,
   onOpenSearch,
-  nextRecommended,
-  onContinue,
 }) {
   const activeLabel = NAV_TABS.find((t) => t.id === activeTab)?.label || 'Ruta'
 
@@ -28,10 +28,6 @@ export function TopBar({
       : 'Abrir menú'
 
   const ToggleIcon = isDesktop ? (sidebarCollapsed ? PanelLeftOpen : PanelLeftClose) : Menu
-
-  const continueTip = nextRecommended
-    ? `Qué estudiar hoy: ${nextRecommended.modulo.nombre}`
-    : 'Ruta completa: ver mapa de niveles'
 
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
@@ -49,7 +45,7 @@ export function TopBar({
           <ToggleIcon className="h-4 w-4" />
         </button>
 
-        {/* Breadcrumb */}
+        {/* Current view / Breadcrumb */}
         <nav aria-label="Miga de pan" className="min-w-0 flex-1">
           <ol className="flex min-w-0 items-center gap-1.5 text-sm">
             <li className="hidden shrink-0 items-center gap-2 sm:flex">
@@ -61,13 +57,34 @@ export function TopBar({
             <li aria-hidden="true" className="hidden shrink-0 text-zinc-600 sm:block">
               <ChevronRight className="h-3.5 w-3.5" />
             </li>
-            <li aria-current="page" className="truncate font-semibold text-zinc-100">
-              {activeLabel}
-            </li>
+
+            {selectedModule ? (
+              <>
+                <li className="hidden shrink-0 md:block">
+                  <button
+                    type="button"
+                    onClick={onExitModule}
+                    className="text-zinc-400 transition hover:text-zinc-100 cursor-pointer"
+                  >
+                    Nivel {selectedModule.nivel.id}
+                  </button>
+                </li>
+                <li aria-hidden="true" className="hidden shrink-0 text-zinc-600 md:block">
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </li>
+                <li aria-current="page" className="truncate font-semibold text-zinc-100">
+                  {selectedModule.modulo.nombre}
+                </li>
+              </>
+            ) : (
+              <li aria-current="page" className="truncate font-semibold text-zinc-100">
+                {activeLabel}
+              </li>
+            )}
           </ol>
         </nav>
 
-        {/* Quick search */}
+        {/* Quick search (Ctrl + K) */}
         <button
           type="button"
           onClick={onOpenSearch}
@@ -81,19 +98,6 @@ export function TopBar({
           <kbd className="hidden rounded border border-white/10 bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 sm:inline">
             Ctrl K
           </kbd>
-        </button>
-
-        {/* Continue / What to study today */}
-        <button
-          type="button"
-          onClick={onContinue}
-          aria-label={continueTip}
-          data-tooltip={continueTip}
-          data-tooltip-side="bottom"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-indigo-400/35 bg-indigo-500/15 px-2.5 text-xs font-semibold text-indigo-100 transition hover:border-indigo-400/60 hover:bg-indigo-500/25 cursor-pointer sm:px-3"
-        >
-          <Play className="h-3.5 w-3.5 fill-current" />
-          <span className="hidden sm:inline">Continuar</span>
         </button>
       </div>
     </header>

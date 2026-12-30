@@ -7,6 +7,47 @@ const STORAGE_KEY = 'ruta_multimedia_progress_v1'
 const VALID_MODULE_STATES = new Set(['pendiente', 'reforzando', 'dominado'])
 const VALID_RAP_LEVELS = new Set(['por_reforzar', 'intermedio', 'dominado', 'pendiente'])
 
+function defaultQuizState() {
+  return {
+    answers: {},
+    submitted: false,
+    score: 0,
+    bestScore: 0,
+    passed: false,
+    attempts: 0,
+  }
+}
+
+function defaultRetoState() {
+  return {
+    checklist: {},
+    url: '',
+    notas: '',
+    completed: false,
+  }
+}
+
+function hasModuleActivity(modState) {
+  if (!modState) return false
+  if (modState.estado === 'reforzando') return true
+  if (modState.subtemas_completados && Object.values(modState.subtemas_completados).some(Boolean)) {
+    return true
+  }
+  if ((modState.nota_feynman || '').trim().length > 0) return true
+  if ((modState.quiz?.attempts || 0) > 0 || Object.keys(modState.quiz?.answers || {}).length > 0) {
+    return true
+  }
+  if (
+    modState.reto?.completed ||
+    (modState.reto?.url || '').trim().length > 0 ||
+    (modState.reto?.notas || '').trim().length > 0 ||
+    Object.values(modState.reto?.checklist || {}).some(Boolean)
+  ) {
+    return true
+  }
+  return false
+}
+
 function buildDefaultState() {
   const modules = {}
   const portfolioUrls = {}
@@ -18,6 +59,8 @@ function buildDefaultState() {
         estado: VALID_MODULE_STATES.has(mod.estado) ? mod.estado : 'pendiente',
         nota_feynman: mod.nota_feynman || '',
         subtemas_completados: {},
+        quiz: defaultQuizState(),
+        reto: defaultRetoState(),
       }
     }
   }
@@ -57,6 +100,36 @@ function mergeWithDefaults(raw) {
             if (val === true) cleanSubtemas[idx] = true
           }
         }
+
+        const cleanQuiz = defaultQuizState()
+        if (saved.quiz && typeof saved.quiz === 'object') {
+          if (saved.quiz.answers && typeof saved.quiz.answers === 'object') {
+            for (const [qIdx, ans] of Object.entries(saved.quiz.answers)) {
+              if (typeof ans === 'number' && Number.isInteger(ans) && ans >= 0 && ans <= 3) {
+                cleanQuiz.answers[qIdx] = ans
+              }
+            }
+          }
+          cleanQuiz.submitted = Boolean(saved.quiz.submitted)
+          cleanQuiz.score = typeof saved.quiz.score === 'number' ? saved.quiz.score : 0
+          cleanQuiz.bestScore =
+            typeof saved.quiz.bestScore === 'number' ? saved.quiz.bestScore : cleanQuiz.score
+          cleanQuiz.passed = Boolean(saved.quiz.passed)
+          cleanQuiz.attempts = typeof saved.quiz.attempts === 'number' ? saved.quiz.attempts : 0
+        }
+
+        const cleanReto = defaultRetoState()
+        if (saved.reto && typeof saved.reto === 'object') {
+          if (saved.reto.checklist && typeof saved.reto.checklist === 'object') {
+            for (const [cIdx, val] of Object.entries(saved.reto.checklist)) {
+              if (val === true) cleanReto.checklist[cIdx] = true
+            }
+          }
+          if (typeof saved.reto.url === 'string') cleanReto.url = saved.reto.url
+          if (typeof saved.reto.notas === 'string') cleanReto.notas = saved.reto.notas
+          cleanReto.completed = Boolean(saved.reto.completed)
+        }
+
         base.modules[modId] = {
           estado: VALID_MODULE_STATES.has(saved.estado) ? saved.estado : base.modules[modId].estado,
           nota_feynman:
@@ -64,6 +137,8 @@ function mergeWithDefaults(raw) {
               ? saved.nota_feynman
               : base.modules[modId].nota_feynman,
           subtemas_completados: cleanSubtemas,
+          quiz: cleanQuiz,
+          reto: cleanReto,
         }
       }
     }
@@ -218,6 +293,184 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
           [moduleId]: {
             ...mod,
             subtemas_completados: nextSubtemas,
+          },
+        },
+      }
+    })
+  }, [])
+
+  const setQuizAnswer = useCallback((moduleId, questionIndex, optionIndex) => {
+    setProgress((prev) => {
+      const mod = prev.modules[moduleId]
+      if (!mod) return prev
+      const prevQuiz = mod.quiz || defaultQuizState()
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        modules: {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            quiz: {
+              ...prevQuiz,
+              answers: {
+                ...prevQuiz.answers,
+                [String(questionIndex)]: optionIndex,
+              },
+            },
+          },
+        },
+      }
+    })
+  }, [])
+
+  const submitModuleQuiz = useCallback(
+    (moduleId, scorePercent, passed) => {
+      let completedNivel = null
+      let promotedTo = null
+
+      setProgress((prev) => {
+        const mod = prev.modules[moduleId]
+        if (!mod) return prev
+        const prevQuiz = mod.quiz || defaultQuizState()
+        const prevEstado = mod.estado || 'pendiente'
+
+        // Auto-promote status when quiz is passed (>= 75%)
+        let nextEstado = prevEstado
+        if (passed && prevEstado === 'pendiente') {
+          nextEstado = 'reforzando'
+          promotedTo = 'reforzando'
+        } else if (passed && prevEstado === 'reforzando') {
+          const ownerNivel = curriculumData.niveles.find((n) =>
+            n.modulos.some((m) => m.id === moduleId)
+          )
+          const rawMod = ownerNivel?.modulos.find((m) => m.id === moduleId)
+          const subTotal = rawMod?.subtemas?.length || 0
+          const subDone = Object.values(mod.subtemas_completados || {}).filter(Boolean).length
+          if (subTotal > 0 && subDone >= subTotal && mod.reto?.completed) {
+            nextEstado = 'dominado'
+            promotedTo = 'dominado'
+          }
+        }
+
+        const nextModules = {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            estado: nextEstado,
+            quiz: {
+              ...prevQuiz,
+              submitted: true,
+              score: scorePercent,
+              bestScore: Math.max(prevQuiz.bestScore || 0, scorePercent),
+              passed: prevQuiz.passed || passed,
+              attempts: (prevQuiz.attempts || 0) + 1,
+            },
+          },
+        }
+
+        if (nextEstado === 'dominado' && prevEstado !== 'dominado') {
+          const ownerNivel = curriculumData.niveles.find((n) =>
+            n.modulos.some((m) => m.id === moduleId)
+          )
+          if (ownerNivel) {
+            const wasComplete = ownerNivel.modulos.every(
+              (m) => (prev.modules[m.id]?.estado || 'pendiente') === 'dominado'
+            )
+            const isNowComplete = ownerNivel.modulos.every(
+              (m) => (nextModules[m.id]?.estado || 'pendiente') === 'dominado'
+            )
+            if (!wasComplete && isNowComplete) {
+              completedNivel = ownerNivel
+            }
+          }
+        }
+
+        return {
+          ...prev,
+          updatedAt: new Date().toISOString(),
+          modules: nextModules,
+        }
+      })
+
+      if (completedNivel && onLevelCompleted) {
+        onLevelCompleted(completedNivel)
+      }
+
+      return { promotedTo }
+    },
+    [onLevelCompleted]
+  )
+
+  const resetModuleQuiz = useCallback((moduleId) => {
+    setProgress((prev) => {
+      const mod = prev.modules[moduleId]
+      if (!mod) return prev
+      const prevQuiz = mod.quiz || defaultQuizState()
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        modules: {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            quiz: {
+              ...prevQuiz,
+              answers: {},
+              submitted: false,
+              score: 0,
+            },
+          },
+        },
+      }
+    })
+  }, [])
+
+  const toggleRetoCriterio = useCallback((moduleId, criterioIndex) => {
+    setProgress((prev) => {
+      const mod = prev.modules[moduleId]
+      if (!mod) return prev
+      const prevReto = mod.reto || defaultRetoState()
+      const key = String(criterioIndex)
+      const nextChecklist = { ...prevReto.checklist }
+      if (nextChecklist[key]) {
+        delete nextChecklist[key]
+      } else {
+        nextChecklist[key] = true
+      }
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        modules: {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            reto: {
+              ...prevReto,
+              checklist: nextChecklist,
+            },
+          },
+        },
+      }
+    })
+  }, [])
+
+  const updateReto = useCallback((moduleId, patch) => {
+    setProgress((prev) => {
+      const mod = prev.modules[moduleId]
+      if (!mod) return prev
+      const prevReto = mod.reto || defaultRetoState()
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        modules: {
+          ...prev.modules,
+          [moduleId]: {
+            ...mod,
+            reto: {
+              ...prevReto,
+              ...patch,
+            },
           },
         },
       }
@@ -387,22 +640,40 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
       })
     }
 
-    // Recommend next module: first 'reforzando' in earliest incomplete level, else first 'pendiente'
+    // Recommend next module: first already-started (incomplete) module across the curriculum,
+    // otherwise the first pending module in the earliest incomplete level.
     let nextRecommended = null
     for (const nivel of curriculumData.niveles) {
-      const firstRef = nivel.modulos.find(
-        (m) => (progress.modules[m.id]?.estado || 'pendiente') === 'reforzando'
-      )
-      if (firstRef) {
-        nextRecommended = { modulo: firstRef, nivel, reason: 'En curso (reforzando)' }
+      const startedMod = nivel.modulos.find((m) => {
+        const ms = progress.modules[m.id]
+        const estado = ms?.estado || 'pendiente'
+        return estado !== 'dominado' && hasModuleActivity(ms)
+      })
+      if (startedMod) {
+        const estado = progress.modules[startedMod.id]?.estado || 'pendiente'
+        nextRecommended = {
+          modulo: startedMod,
+          nivel,
+          isStarted: true,
+          reason: estado === 'reforzando' ? 'En curso (reforzando)' : 'Módulo iniciado',
+        }
         break
       }
-      const firstPend = nivel.modulos.find(
-        (m) => (progress.modules[m.id]?.estado || 'pendiente') === 'pendiente'
-      )
-      if (firstPend) {
-        nextRecommended = { modulo: firstPend, nivel, reason: 'Siguiente en tu nivel activo' }
-        break
+    }
+    if (!nextRecommended) {
+      for (const nivel of curriculumData.niveles) {
+        const firstPend = nivel.modulos.find(
+          (m) => (progress.modules[m.id]?.estado || 'pendiente') === 'pendiente'
+        )
+        if (firstPend) {
+          nextRecommended = {
+            modulo: firstPend,
+            nivel,
+            isStarted: false,
+            reason: 'Siguiente pendiente en tu nivel activo',
+          }
+          break
+        }
       }
     }
 
@@ -484,6 +755,11 @@ export function useRouteProgress({ onLevelCompleted } = {}) {
     setModuleEstado,
     setModuleFeynman,
     toggleSubtema,
+    setQuizAnswer,
+    submitModuleQuiz,
+    resetModuleQuiz,
+    toggleRetoCriterio,
+    updateReto,
     setRapNivelReal,
     setPortfolioUrl,
     setSelectedLineaId,

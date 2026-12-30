@@ -9,8 +9,10 @@ import {
   Link2,
   Check,
   Briefcase,
+  Sparkles,
 } from 'lucide-react'
 import { ORIGIN_CONFIG, MODULE_STATUS_CONFIG } from '../utils/styles'
+import { getModuleContent } from '../data/lessonsIndex'
 
 const ORIGIN_OPTIONS = [
   { value: 'ALL', label: 'Todos' },
@@ -441,6 +443,8 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
                         ? Object.values(modState.subtemas_completados).filter(Boolean).length
                         : 0
                       const hasFeynman = (modState?.nota_feynman || '').trim().length > 0
+                      const hasInteractiveLessons = Boolean(getModuleContent(mod.id))
+                      const quizPassed = Boolean(modState?.quiz?.passed)
 
                       return (
                         <button
@@ -462,6 +466,23 @@ export function LevelMapView({ niveles, progress, onSelectModule, focusRequest, 
                               {mod.periodo !== null && mod.periodo !== undefined && (
                                 <span className="rounded border border-white/10 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
                                   P{mod.periodo}
+                                </span>
+                              )}
+                              {hasInteractiveLessons && (
+                                <span
+                                  data-tooltip="Incluye lecciones completas, quiz de 4 preguntas y micro-reto"
+                                  className="inline-flex items-center gap-1 rounded border border-indigo-400/25 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300"
+                                >
+                                  <Sparkles className="h-2.5 w-2.5" />
+                                  Interactivo
+                                </span>
+                              )}
+                              {quizPassed && (
+                                <span
+                                  data-tooltip={`Quiz aprobado (${modState.quiz.bestScore}%)`}
+                                  className="rounded border border-emerald-400/25 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300"
+                                >
+                                  Quiz ✓
                                 </span>
                               )}
                             </div>

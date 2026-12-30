@@ -47,7 +47,7 @@ function getReadinessInfo(percent, isPublished) {
   }
 }
 
-function PortfolioLevelCard({ nivel, savedUrl, domMods, totalMods, onSaveUrl }) {
+function PortfolioLevelCard({ nivel, savedUrl, domMods, totalMods, microRetos, onSaveUrl }) {
   const [draft, setDraft] = useState(savedUrl || '')
   const [error, setError] = useState('')
 
@@ -212,6 +212,37 @@ function PortfolioLevelCard({ nivel, savedUrl, domMods, totalMods, onSaveUrl }) 
               </p>
             )}
           </div>
+
+          {microRetos.length > 0 && (
+            <div className="border-t border-white/[0.08] pt-3 space-y-1.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                Micro-retos registrados en este nivel ({microRetos.length})
+              </p>
+              <div className="space-y-1.5">
+                {microRetos.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-zinc-900/60 px-2.5 py-1.5 text-[11px]"
+                  >
+                    <span className="truncate text-zinc-300">{item.nombre}</span>
+                    {isValidHttpsUrl(item.url) ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 font-medium text-indigo-300 hover:text-indigo-200"
+                      >
+                        <span>Ver</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="shrink-0 text-[10px] text-emerald-300">Completado</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </form>
 
         {/* Unlocked Remote Roles + Readiness Indicator */}
@@ -289,6 +320,14 @@ export function PortfolioView({ niveles, progress, stats, onSavePortfolioUrl }) 
           const domMods = nivel.modulos.filter(
             (m) => (progress.modules[m.id]?.estado || 'pendiente') === 'dominado'
           ).length
+          const microRetos = nivel.modulos
+            .map((m) => ({
+              id: m.id,
+              nombre: m.nombre,
+              url: progress.modules[m.id]?.reto?.url || '',
+              completed: Boolean(progress.modules[m.id]?.reto?.completed),
+            }))
+            .filter((r) => r.completed || isValidHttpsUrl(r.url))
 
           return (
             <PortfolioLevelCard
@@ -297,6 +336,7 @@ export function PortfolioView({ niveles, progress, stats, onSavePortfolioUrl }) 
               savedUrl={savedUrl}
               domMods={domMods}
               totalMods={totalMods}
+              microRetos={microRetos}
               onSaveUrl={onSavePortfolioUrl}
             />
           )

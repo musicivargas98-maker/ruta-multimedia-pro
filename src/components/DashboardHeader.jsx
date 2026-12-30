@@ -234,7 +234,9 @@ export function DashboardHeader({ stats, onOpenRecommended, onJumpToLevel }) {
                 }
                 className="group inline-flex w-full items-center justify-between rounded-xl border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-2 text-xs font-medium text-indigo-100 transition hover:border-indigo-400/50 hover:bg-indigo-500/25 cursor-pointer"
               >
-                <span>Abrir módulo y empezar</span>
+                <span>
+                  {nextRecommended.isStarted ? 'Continuar módulo' : 'Abrir módulo y empezar'}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
             </>
